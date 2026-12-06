@@ -34,3 +34,15 @@ regs:
     offset: 0x10
     desc: clear PRBS / decode error counter
     fields: [ { name: clr, bits: "0:0", sw: w, hw: na, swmod: true, reset: 0 } ]
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]

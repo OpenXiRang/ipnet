@@ -24,7 +24,7 @@ endinterface
 module mkSerdes#(SerdesCfg cfg)(SerdesIfc#(aw, dw, w))
     provisos (Mul#(TDiv#(dw, 8), 8, dw),
               Add#(_a, 8, aw), Add#(_b, 1, dw), Add#(_c, 8, dw), Add#(_d, 17, dw),
-              Add#(_e, 8, w), Add#(_f, w, 16), Add#(_g, 16, dw));
+              Add#(_e, 8, w), Add#(_f, w, 16), Add#(_g, 16, dw), Add#(_h, 32, dw));
 
   SerdesRegsIfc#(aw, dw) r <- mkSerdesRegs;
 
@@ -138,6 +138,9 @@ module mkSerdes#(SerdesCfg cfg)(SerdesIfc#(aw, dw, w))
     r.rxdata_err_in(rxErr ? 1 : 0);
     r.status_locked_in(locked ? 1 : 0);
     r.status_err_cnt_in(errCnt);
+    r.arch_id_in(32'h0600_0034);
+    r.cap_in({29'b0, pack(valueOf(w) == 10), pack(cfg.code8b10b), pack(cfg.prbs)});
+    r.version_in(32'h0003_0000);
   endrule
 
   interface regs = r.regs;

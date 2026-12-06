@@ -11,6 +11,7 @@ k = cfg.get("knobs", {})
 width = int(k.get("width", 10))
 prbs = bool(k.get("prbs", True))
 code8b10b = bool(k.get("code8b10b", True))
+cap_val = (int(width == 10) << 2) | (int(code8b10b) << 1) | int(prbs)
 
 txt = f'''package Serdes{label}Tb;
 
@@ -84,6 +85,18 @@ module mkSerdes{label}Tb(Empty);
             bad <= True;
           end
         end
+      end
+      26: begin
+        let av <- dut.regs.access(RegReq {{ addr: 8'hF4, write: False, wdata: 0, wstrb: 4'hF }});
+        if (av.rdata != 32'h0600_0034) begin $display("FAIL arch_id=%08h", av.rdata); bad <= True; end
+      end
+      27: begin
+        let kv <- dut.regs.access(RegReq {{ addr: 8'hF8, write: False, wdata: 0, wstrb: 4'hF }});
+        if (kv.rdata != 32'h{cap_val:08X}) begin $display("FAIL cap=%08h", kv.rdata); bad <= True; end
+      end
+      28: begin
+        let vv <- dut.regs.access(RegReq {{ addr: 8'hFC, write: False, wdata: 0, wstrb: 4'hF }});
+        if (vv.rdata != 32'h0003_0000) begin $display("FAIL version=%08h", vv.rdata); bad <= True; end
       end
       default: noAction;
     endcase
