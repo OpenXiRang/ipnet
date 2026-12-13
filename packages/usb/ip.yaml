@@ -90,3 +90,10 @@ dt:
   node: usb
   compatible:
   - usb-2.0
+sched:
+  sigma:
+    ctrl:
+      req_to_rdy: false
+      req_to_rsp: true
+      rdy_to_req: false
+      rsp_to_req: false
