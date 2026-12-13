@@ -1,0 +1,54 @@
+name: typec
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: typec-tapeout-bsv
+  display_name: USB Type-C PD BMC and CC controller
+  summary: USB Type-C CC attach/orientation detector and USB Power Delivery 4b/5b BMC PHY/MAC controller with CRC-32.
+  category: interface
+  subcategories:
+  - usb
+  - typec
+  ip_family: typec
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  div:
+    type: int
+    default: 4
+    range: [1, 16]
+features:
+  role:
+    type: choice
+    values: [sink, source, drp]
+    default: drp
+  pd3:
+    type: bool
+    default: true
+emit:
+- kind: bsv
+  package: Typec
+  module: mkTypec
+  config_type: TypecCfg
+  interface: TypecIfc
+  ctrl: regs
+  pins:
+  - name: cc
+    type: TypecPins
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
