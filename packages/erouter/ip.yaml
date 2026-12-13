@@ -1,0 +1,75 @@
+name: erouter
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: erouter-tapeout-bsv
+  display_name: IPv4 router
+  summary: Store-and-forward IPv4 router over RMII ports with RFC 1812 header 
+    checks, TTL, incremental checksum and a longest-prefix route table.
+  category: network
+  subcategories:
+  - ethernet
+  - router
+  ip_family: erouter
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 12
+    dw: 32
+params:
+  ports:
+    type: int
+    default: 4
+    range:
+    - 2
+    - 4
+    desc: 端口数
+  routes:
+    type: int
+    default: 8
+    range:
+    - 2
+    - 16
+    desc: 路由表项数。每项一组寄存器加一个前缀比较器，挑最长的是一棵平衡树
+  mtu:
+    type: int
+    default: 256
+    range:
+    - 64
+    - 512
+    # 帧缓冲是触发器，每字节约 90 µm²（sram 实测每 32 位字 361）：4 口 1522 字节约 55 万 µm²，比整颗 soc-linux 还大。
+    # 整帧 1518 字节要等 SRAM 宏的实现，这一版上限取 512
+    desc: 每口帧缓冲的字节数（不含 FCS）。存储转发，放不下的帧丢弃
+  frames:
+    type: int
+    default: 1
+    range:
+    - 1
+    - 4
+    desc: 每口几块帧缓冲。一块时前一帧没发完，同一口背靠背来的下一帧整帧丢；两块以上时前一帧在发、后一帧照收，块数是能压着的包数
+emit:
+- kind: bsv
+  package: Erouter
+  module: mkErouter
+  config_type: ErouterCfg
+  interface: ErouterIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: ErouterPins
+    targs:
+    - ports
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
+  emac: ^0.1
