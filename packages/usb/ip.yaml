@@ -1,0 +1,77 @@
+name: usb2
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+  - bsv
+  - bh
+identity:
+  slug: usb2-tapeout-bsv
+  display_name: USB 2.0 controller
+  summary: Configurable USB 2.0 controller (device/host/otg, FS/ULPI PHY) in BH + BSV.
+  category: interface
+  subcategories:
+    - usb
+  ip_family: usb2
+  integration_profile:
+    - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+    - name: irq
+      kind: level
+features:
+  mode:
+    type: choice
+    values: [device, host, otg]
+    default: device
+  phy:
+    type: choice
+    values: [fs, ulpi]
+    default: fs
+  sof:
+    type: bool
+    default: true
+  stream:
+    type: bool
+    default: false
+  hostBridge:
+    type: bool
+    default: false
+params:
+  endpoints:
+    type: int
+    default: 4
+    range: [1, 16]
+  fifoDepth:
+    type: int
+    default: 16
+    range: [4, 64]
+emit:
+  - kind: bsv
+    package: Usb2
+    module: mkUsb2
+    config_type: Usb2Cfg
+    interface: Usb2Ifc
+    ctrl: regs
+    pins:
+      - name: pins
+        type: Usb2Pins
+      - name: mgr
+        type: RegManager
+        targs: [32, 32]
+        when:
+          hostBridge: true
+  - kind: verilog-flat
+    bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
+dt:
+  node: usb
+  compatible: [usb-2.0]

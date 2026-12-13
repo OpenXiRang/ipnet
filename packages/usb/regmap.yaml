@@ -1,0 +1,132 @@
+ip: usb2
+contract: { aw: 8, dw: 32 }
+base: 0x10008000
+size: 0x100
+params: [endpoints, fifoDepth]
+regs:
+  - name: id
+    offset: 0x00
+    desc: IP identifier (ASCII 'USB2')
+    fields:
+      - { name: val, bits: "31:0", sw: r, hw: w, volatile: true }
+
+  - name: ctrl
+    offset: 0x04
+    desc: controller control
+    fields:
+      - { name: en,        bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: phy_rst,   bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: pullup,    bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: host_mode, bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: tx_start,  bits: "4:4", sw: w,  hw: r, swmod: true }
+
+  - name: dev_addr
+    offset: 0x08
+    desc: USB device address and configuration state
+    fields:
+      - { name: addr,       bits: "6:0", sw: rw, hw: r, reset: 0 }
+      - { name: configured, bits: "7:7", sw: rw, hw: r, reset: 0 }
+
+  - name: status
+    offset: 0x0C
+    desc: controller and line status
+    fields:
+      - { name: tx_busy,    bits: "0:0", sw: r, hw: w, volatile: true }
+      - { name: rx_ready,   bits: "1:1", sw: r, hw: w, volatile: true }
+      - { name: rx_err,     bits: "2:2", sw: r, hw: w, volatile: true }
+      - { name: crc_err,    bits: "3:3", sw: r, hw: w, volatile: true }
+      - { name: line_state, bits: "5:4", sw: r, hw: w, volatile: true }
+      - { name: connected,  bits: "6:6", sw: r, hw: w, volatile: true }
+
+  - name: int_en
+    offset: 0x10
+    desc: interrupt enable
+    fields:
+      - { name: sof_ie,     bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: tx_done_ie, bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: rx_done_ie, bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: reset_ie,   bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: err_ie,     bits: "4:4", sw: rw, hw: r, reset: 0 }
+
+  - name: int_stat
+    offset: 0x14
+    desc: interrupt status (write 1 to clear)
+    fields:
+      - { name: sof,     bits: "0:0", sw: rw, hw: rw, volatile: true, swmod: true }
+      - { name: tx_done, bits: "1:1", sw: rw, hw: rw, volatile: true, swmod: true }
+      - { name: rx_done, bits: "2:2", sw: rw, hw: rw, volatile: true, swmod: true }
+      - { name: bus_rst, bits: "3:3", sw: rw, hw: rw, volatile: true, swmod: true }
+      - { name: err,     bits: "4:4", sw: rw, hw: rw, volatile: true, swmod: true }
+
+  - name: frame_num
+    offset: 0x18
+    desc: USB 1ms SOF frame counter
+    feature: sof
+    fields:
+      - { name: frame, bits: "10:0", sw: r, hw: w, volatile: true }
+
+  - name: ep_cfg
+    offset: 0x1C
+    desc: endpoint configuration
+    fields:
+      - { name: ep_sel,      bits: "3:0", sw: rw, hw: r, reset: 0 }
+      - { name: ep_en,       bits: "4:4", sw: rw, hw: r, reset: 1 }
+      - { name: ep_stall,    bits: "5:5", sw: rw, hw: r, reset: 0 }
+      - { name: data_toggle, bits: "6:6", sw: rw, hw: r, reset: 0 }
+      - { name: ep_type,     bits: "8:7", sw: rw, hw: r, reset: 0 }
+
+  - name: ep_stat
+    offset: 0x20
+    desc: endpoint FIFO status
+    fields:
+      - { name: tx_full,  bits: "0:0", sw: r, hw: w, volatile: true }
+      - { name: tx_empty, bits: "1:1", sw: r, hw: w, volatile: true }
+      - { name: rx_full,  bits: "2:2", sw: r, hw: w, volatile: true }
+      - { name: rx_empty, bits: "3:3", sw: r, hw: w, volatile: true }
+      - { name: rx_pid,   bits: "7:4", sw: r, hw: w, volatile: true }
+
+  - name: tx_data
+    offset: 0x24
+    desc: transmit FIFO push and packet header
+    fields:
+      - { name: data, bits: "7:0",   sw: w, hw: r, swmod: true }
+      - { name: pid,  bits: "11:8",  sw: w, hw: r }
+      - { name: last, bits: "12:12", sw: w, hw: r }
+
+  - name: rx_data
+    offset: 0x28
+    desc: receive FIFO pop
+    fields:
+      - { name: data,  bits: "7:0",   sw: r, hw: w, volatile: true, swacc: true }
+      - { name: pid,   bits: "11:8",  sw: r, hw: w, volatile: true }
+      - { name: empty, bits: "31:31", sw: r, hw: w, volatile: true }
+
+  - name: phy_ctrl
+    offset: 0x2C
+    desc: ULPI PHY register indirect access
+    fields:
+      - { name: reg_addr,  bits: "5:0",   sw: rw, hw: r, reset: 0 }
+      - { name: reg_wdata, bits: "13:6",  sw: rw, hw: r, reset: 0 }
+      - { name: reg_wr,    bits: "14:14", sw: rw, hw: r, reset: 0 }
+      - { name: reg_go,    bits: "15:15", sw: w,  hw: r, swmod: true }
+
+  - name: irq_set
+    offset: 0xF0
+    desc: write 1 bits to inject software interrupts
+    fields:
+      - { name: val, bits: "4:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
