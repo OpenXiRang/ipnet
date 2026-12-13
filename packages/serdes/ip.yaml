@@ -1,0 +1,58 @@
+name: serdes
+version: 0.2.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: serdes-tapeout-bsv
+  display_name: Parameterized SerDes PCS
+  summary: Parameterized 8b/10b encoder/decoder, K28.5 comma detect, PRBS-7/15 BIST, and RegIf control interface.
+  category: interface
+  subcategories:
+  - serdes
+  - pcs
+  ip_family: serdes
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+params:
+  width:
+    type: choice
+    values: [8, 10]
+    default: 10
+    desc: Parallel lane width (10-bit for 8b/10b, 8-bit raw)
+features:
+  prbs:
+    type: bool
+    default: true
+    desc: Enable PRBS-7 / PRBS-15 BIST generator and checker
+  code8b10b:
+    type: bool
+    default: true
+    desc: Enable 8b/10b PCS codec and K28.5 comma detection
+test:
+  noarea: [width, prbs, code8b10b]
+emit:
+- kind: bsv
+  package: Serdes
+  module: mkSerdes
+  config_type: SerdesCfg
+  interface: SerdesIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: SerdesPins
+    targs: [width]
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

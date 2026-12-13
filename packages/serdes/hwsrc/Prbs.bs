@@ -1,0 +1,36 @@
+package Prbs(
+  prbs7Next,
+  prbs15Next
+) where
+
+prbs7Next :: Bit 7 -> (Bit 7, Bit 8)
+prbs7Next st =
+  let step :: Bit 7 -> Bit 7
+      step s = s[5:0] ++ (s[6:6] ^ s[5:5])
+      s1 = step st
+      s2 = step s1
+      s3 = step s2
+      s4 = step s3
+      s5 = step s4
+      s6 = step s5
+      s7 = step s6
+      s8 = step s7
+      out :: Bit 8
+      out = s1[0:0] ++ s2[0:0] ++ s3[0:0] ++ s4[0:0] ++ s5[0:0] ++ s6[0:0] ++ s7[0:0] ++ s8[0:0]
+  in (s8, out)
+
+prbs15Next :: Bit 15 -> (Bit 15, Bit 8)
+prbs15Next st =
+  let step :: Bit 15 -> Bit 15
+      step s = s[13:0] ++ (s[14:14] ^ s[13:13])
+      s1 = step st
+      s2 = step s1
+      s3 = step s2
+      s4 = step s3
+      s5 = step s4
+      s6 = step s5
+      s7 = step s6
+      s8 = step s7
+      out :: Bit 8
+      out = s1[0:0] ++ s2[0:0] ++ s3[0:0] ++ s4[0:0] ++ s5[0:0] ++ s6[0:0] ++ s7[0:0] ++ s8[0:0]
+  in (s8, out)

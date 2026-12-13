@@ -1,0 +1,48 @@
+ip: serdes
+contract: { aw: 8, dw: 32 }
+base: 0x10018000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: serdes enable, loopback, 8b/10b and PRBS control
+    fields:
+      - { name: en,        bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: lpbk,      bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: enc_en,    bits: "2:2", sw: rw, hw: r, reset: 1 }
+      - { name: prbs_en,   bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: prbs_mode, bits: "4:4", sw: rw, hw: r, reset: 0 }
+      - { name: tx_k,      bits: "5:5", sw: rw, hw: r, reset: 0 }
+  - name: txdata
+    offset: 0x04
+    desc: transmit 8-bit data word
+    fields: [ { name: val, bits: "7:0", sw: rw, hw: r, reset: 0 } ]
+  - name: rxdata
+    offset: 0x08
+    desc: received 8-bit data word and K-char flag
+    fields:
+      - { name: val, bits: "7:0", sw: r, hw: w, volatile: true }
+      - { name: isk, bits: "8:8", sw: r, hw: w, volatile: true }
+      - { name: err, bits: "9:9", sw: r, hw: w, volatile: true }
+  - name: status
+    offset: 0x0C
+    desc: comma lock and PRBS error counter
+    fields:
+      - { name: locked,   bits: "0:0",  sw: r, hw: w, volatile: true }
+      - { name: err_cnt,  bits: "16:1", sw: r, hw: w, volatile: true }
+  - name: err_clr
+    offset: 0x10
+    desc: clear PRBS / decode error counter
+    fields: [ { name: clr, bits: "0:0", sw: w, hw: na, swmod: true, reset: 0 } ]
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
