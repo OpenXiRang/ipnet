@@ -1,0 +1,168 @@
+ip: emac
+contract: { aw: 13, dw: 32 }
+base: 0x1000C000
+size: 0x2000
+params: [bufWords]
+
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: control
+    fields:
+      - { name: en,      bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: promisc, bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: loop,    bits: "2:2", sw: rw, hw: r, reset: 0 }
+
+  - name: maclo
+    offset: 0x04
+    desc: station address, low 32 bits
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: machi
+    offset: 0x08
+    desc: station address, high 16 bits
+    fields: [ { name: val, bits: "15:0", sw: rw, hw: r, reset: 0 } ]
+
+  - name: txlen
+    offset: 0x10
+    desc: writing a length hands the transmit buffer to the MAC; a length past the transmit half or 1514 bytes sends nothing and raises status.txerr
+    fields:
+      - { name: val, bits: "10:0", sw: rw, hw: r, reset: 0, swmod: true }
+
+  - name: rxlen
+    offset: 0x14
+    desc: bytes in the receive buffer, the four FCS bytes included; reading arms the next frame
+    fields:
+      - { name: val, bits: "10:0", sw: r, hw: w, volatile: true, swacc: true }
+
+  - name: status
+    offset: 0x18
+    desc: status, all from hardware
+    fields:
+      - { name: txbusy, bits: "0:0", sw: r, hw: w, volatile: true }
+      - { name: rxfull, bits: "1:1", sw: r, hw: w, volatile: true }
+      - { name: fcserr, bits: "2:2", sw: r, hw: w, volatile: true }
+      - { name: txerr,  bits: "3:3", sw: r, hw: w, volatile: true }
+
+  - name: ie
+    offset: 0x1C
+    desc: interrupt enable
+    fields:
+      - { name: txdone, bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: rxdone, bits: "1:1", sw: rw, hw: r, reset: 0 }
+
+  - name: ista
+    offset: 0x20
+    desc: interrupt status, write one to clear
+    fields:
+      - { name: val, width: 2, sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+
+  - name: irq_set
+    offset: 0x24
+    desc: write bitmask to inject software interrupt
+    fields: [ { name: val, bits: "1:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: ptp_lo
+    offset: 0x28
+    desc: IEEE 1588 free-running counter low 32 bits
+    feature: ptp
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: ptp_hi
+    offset: 0x2C
+    desc: IEEE 1588 free-running counter high 32 bits
+    feature: ptp
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: ptp_tx_ts
+    offset: 0x30
+    desc: captured timestamp on transmit frame start
+    feature: ptp
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: ptp_rx_ts
+    offset: 0x34
+    desc: captured timestamp on receive frame completion
+    feature: ptp
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: dma_ctrl
+    offset: 0x38
+    desc: buffer-descriptor DMA control
+    feature: bdDma
+    fields:
+      - { name: tx_en,   bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: rx_en,   bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: tx_kick, bits: "2:2", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: rx_kick, bits: "3:3", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+
+  - name: tx_ring_base
+    offset: 0x3C
+    desc: TX descriptor ring physical base address (word-aligned)
+    feature: bdDma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tx_ring_mask
+    offset: 0x40
+    desc: TX descriptor ring wrap mask (entries - 1, reset 3 = 4 entries)
+    feature: bdDma
+    fields: [ { name: val, width: 6, sw: rw, hw: r, reset: 3 } ]
+
+  - name: tx_ring_head
+    offset: 0x44
+    desc: current TX descriptor index
+    feature: bdDma
+    fields: [ { name: val, width: 6, sw: r, hw: w, volatile: true } ]
+
+  - name: rx_ring_base
+    offset: 0x48
+    desc: RX descriptor ring physical base address (word-aligned)
+    feature: bdDma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: rx_ring_mask
+    offset: 0x4C
+    desc: RX descriptor ring wrap mask (entries - 1, reset 3 = 4 entries)
+    feature: bdDma
+    fields: [ { name: val, width: 6, sw: rw, hw: r, reset: 3 } ]
+
+  - name: rx_ring_head
+    offset: 0x50
+    desc: current RX descriptor index
+    feature: bdDma
+    fields: [ { name: val, width: 6, sw: r, hw: w, volatile: true } ]
+
+  - name: dma_stat
+    offset: 0x54
+    desc: BD-DMA status and completed frame counters
+    feature: bdDma
+    fields:
+      - { name: tx_busy,     bits: "0:0",   sw: r, hw: w, volatile: true }
+      - { name: rx_busy,     bits: "1:1",   sw: r, hw: w, volatile: true }
+      - { name: err,         bits: "2:2",   sw: r, hw: w, volatile: true }
+      - { name: tx_done_cnt, bits: "15:8",  sw: r, hw: w, volatile: true }
+      - { name: rx_done_cnt, bits: "23:16", sw: r, hw: w, volatile: true }
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: frame
+    offset: 0x1000
+    desc: >-
+      frame buffer, transmit in the low half and receive in the high half.
+      窗口留到 8 KB：一整帧以太网 1518 字节，收发各要 380 字，
+      所以 bufWords 的上界 1024 必须放得下，地址位宽跟着到 13。
+    array: { count: bufWords, stride: 4 }
+    fields: [ { name: val, width: 32, sw: rw, hw: rw, reset: 0 } ]
