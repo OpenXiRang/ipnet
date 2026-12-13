@@ -4,7 +4,7 @@ import FIFO::*;
 import FIFOF::*;
 import Vector::*;
 import RegIf::*;
-import Usb2Regs::*;
+import UsbRegs::*;
 import Usb2Proto::*;
 
 typedef struct {
@@ -66,7 +66,7 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
   Bool isUlpi = (cfg.phy == "ulpi");
   Bool canHost = (cfg.mode != "device");
 
-  Usb2RegsIfc#(aw, dw, endpoints, fifoDepth) rg <- mkUsb2Regs(Usb2RegsCfg { sof: cfg.sof });
+  UsbRegsIfc#(aw, dw, endpoints, fifoDepth) rg <- mkUsbRegs(UsbRegsCfg { sof: cfg.sof });
 
   // 非守卫 FIFO 避免在单个状态机规则内产生隐式条件冲突
   FIFOF#(Bit#(8)) txFifo <- mkUGSizedFIFOF(valueOf(fifoDepth));

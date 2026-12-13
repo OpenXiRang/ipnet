@@ -1,16 +1,17 @@
-name: emac
+name: eth
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
-  slug: emac-tapeout-bsv
-  display_name: Ethernet MAC with an RMII interface
+  slug: eth-openxirang-bsv
+  display_name: Unified Ethernet MAC Controller (RMII / PTP / BD-DMA / 1G / 10G)
   summary: 'A buffered 100 Mbps RMII MAC: fill a buffer, write the length, it goes.'
   category: network
   subcategories:
   - ethernet
-  ip_family: emac
+  ip_family: eth
   integration_profile:
   - apb4-slave
   maturity: simulated
@@ -67,5 +68,7 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+  xrphy: ^0.1
+dev_deps:
   amba: ^0.1

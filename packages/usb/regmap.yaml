@@ -1,4 +1,4 @@
-ip: usb2
+ip: usb
 contract: { aw: 8, dw: 32 }
 base: 0x10008000
 size: 0x100

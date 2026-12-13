@@ -6,7 +6,7 @@ import ConfigReg::*;
 import RegIf::*;
 import RmiiTx::*;
 import RmiiRx::*;
-import EmacRegs::*;
+import EthRegs::*;
 
 // 本包不认识任何总线：对外只给中立的 RegIf，接哪种总线由 wrap 或装配决定。
 //
@@ -54,7 +54,7 @@ module mkEmac#(EmacCfg cfg)(EmacIfc#(aw, dw, bufWords))
               Add#(_m, 8, dw),
               Add#(_n, 10, BytePos#(bufWords)));
 
-  EmacRegsIfc#(aw, dw, bufWords) r <- mkEmacRegs(EmacRegsCfg { ptp: cfg.ptp, bdDma: cfg.bdDma });
+  EthRegsIfc#(aw, dw, bufWords) r <- mkEthRegs(EthRegsCfg { ptp: cfg.ptp, bdDma: cfg.bdDma });
   RmiiTxIfc tx <- mkRmiiTx;
   RmiiRxIfc rx <- mkRmiiRx;
 

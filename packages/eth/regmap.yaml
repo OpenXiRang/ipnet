@@ -1,4 +1,4 @@
-ip: emac
+ip: eth
 contract: { aw: 13, dw: 32 }
 base: 0x1000C000
 size: 0x2000

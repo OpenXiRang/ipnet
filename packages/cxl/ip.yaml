@@ -1,14 +1,16 @@
 name: cxl
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang:
 - bsv
 - bh
 identity:
   slug: cxl-xirang-bsv
   display_name: CXL Type-3 Memory Device CCI & HDM Controller
-  summary: CXL Type-3 HDM decoder, CCI mailbox command engine, LSA storage, and optional event logger.
+  summary: CXL Type-3 HDM decoder, CCI mailbox command engine, LSA storage, and optional
+    event logger.
   category: memory
   subcategories:
   - cxl
@@ -54,5 +56,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

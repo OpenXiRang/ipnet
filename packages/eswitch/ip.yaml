@@ -1,10 +1,11 @@
 name: eswitch
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
-  slug: eswitch-tapeout-bsv
+  slug: eswitch-openxirang-bsv
   display_name: Layer 2 Ethernet switch
   summary: Cut through forwarding with a learned address table.
   category: network
@@ -64,6 +65,8 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrphy: ^0.1
+dev_deps:
   amba: ^0.1
-  emac: ^0.1

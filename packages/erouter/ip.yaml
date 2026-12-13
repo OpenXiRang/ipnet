@@ -1,15 +1,16 @@
 name: erouter
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang:
 - bsv
 - bh
 identity:
-  slug: erouter-tapeout-bsv
+  slug: erouter-openxirang-bsv
   display_name: IPv4 router
-  summary: Store-and-forward IPv4 router over RMII ports with RFC 1812 header 
-    checks, TTL, incremental checksum and a longest-prefix route table.
+  summary: Store-and-forward IPv4 router over RMII ports with RFC 1812 header checks,
+    TTL, incremental checksum and a longest-prefix route table.
   category: network
   subcategories:
   - ethernet
@@ -45,8 +46,6 @@ params:
     range:
     - 64
     - 512
-    # 帧缓冲是触发器，每字节约 90 µm²（sram 实测每 32 位字 361）：4 口 1522 字节约 55 万 µm²，比整颗 soc-linux 还大。
-    # 整帧 1518 字节要等 SRAM 宏的实现，这一版上限取 512
     desc: 每口帧缓冲的字节数（不含 FCS）。存储转发，放不下的帧丢弃
   frames:
     type: int
@@ -70,6 +69,8 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrphy: ^0.1
+dev_deps:
   amba: ^0.1
-  emac: ^0.1
