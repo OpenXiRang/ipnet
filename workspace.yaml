@@ -1,0 +1,11 @@
+xirang-workspace: 1
+members:
+  - packages/eth
+  - packages/eswitch
+  - packages/erouter
+  - packages/etherbone
+  - packages/usb
+  - packages/typec
+  - packages/pcie
+  - packages/cxl
+  - packages/serdes
