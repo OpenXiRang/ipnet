@@ -1,0 +1,57 @@
+ip: etherbone
+contract: { aw: 8, dw: 32 }
+base: 0x10029000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Control ([0] enable, [1] wr_pps_en, [2] irq_en)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 1 }]
+  - name: eb_hdr
+    offset: 0x04
+    desc: Etherbone incoming header ({magic[31:16], flags[15:0]})
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x4E6F1101 }]
+  - name: rec_addr
+    offset: 0x08
+    desc: Target CSR word index
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: rec_wdata
+    offset: 0x0C
+    desc: Record write payload
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cmd
+    offset: 0x10
+    desc: Command (1 probe, 2 csr_wr, 3 csr_rd, 4 latch_wr_time)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: rsp_hdr
+    offset: 0x14
+    desc: Etherbone probe/record response header
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: rec_rdata
+    offset: 0x18
+    desc: Record read payload
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: tai_sec
+    offset: 0x1C
+    desc: White Rabbit TAI seconds counter
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sub_ns
+    offset: 0x20
+    desc: White Rabbit sub-nanosecond fractional accumulator
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x24
+    desc: Status ([0] done, [1] probe_ok, [2] magic_err)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

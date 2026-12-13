@@ -1,0 +1,59 @@
+name: etherbone
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: etherbone-xirang-bsv
+  display_name: OHWR Etherbone and White Rabbit PTP Core
+  summary: Etherbone remote bus probe and CSR record engine with optional White Rabbit TAI/sub-ns timekeeping.
+  category: network
+  subcategories:
+  - etherbone
+  - white-rabbit
+  ip_family: etherbone
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 32
+    range: [16, 64]
+features:
+  wrPtp:
+    type: bool
+    default: true
+    desc: Enable White Rabbit TAI seconds and sub-nanosecond phase counter
+test:
+  unused:
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - words: 16
+    wrPtp: false
+  - words: 64
+    wrPtp: true
+emit:
+- kind: bsv
+  package: Etherbone
+  module: mkEtherbone
+  config_type: EtherboneCfg
+  interface: EtherboneIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

@@ -1,0 +1,28 @@
+package EbProto(
+  EbCmd(..),
+  ebDecodeCmd,
+  ebMagicOk,
+  ebProbeRspHdr,
+  ebWrPhaseStep
+) where
+
+data EbCmd = EbProbe | EbWrite | EbRead | EbWrPhase | EbUnknown
+  deriving (Eq)
+
+ebDecodeCmd :: Bit 8 -> EbCmd
+ebDecodeCmd c = case c of
+  1 -> EbProbe
+  2 -> EbWrite
+  3 -> EbRead
+  4 -> EbWrPhase
+  _ -> EbUnknown
+
+ebMagicOk :: Bit 32 -> Bool
+ebMagicOk hdr = hdr[31:16] == 0x4E6F
+
+ebProbeRspHdr :: Bit 32
+ebProbeRspHdr = 0x4E6F1102
+
+ebWrPhaseStep :: Bit 32 -> Bit 32 -> (Bit 32, Bit 32)
+ebWrPhaseStep tai subNs =
+  if subNs >= 0xFFFFFF00 then (tai + 1, 0) else (tai, subNs + 125)
