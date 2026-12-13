@@ -1,0 +1,58 @@
+name: usb3
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: usb3-tapeout-bsv
+  display_name: USB 3.x SuperSpeed PIPE controller
+  summary: USB 3.0 Gen1 (8b/10b, 16-bit LFSR) and USB 3.1/3.2 Gen2 (128b/132b, 23-bit LFSR) digital link layer (LTSSM, scrambler, packet framing and CRC-16) over 16-bit PIPE for FPGA GTP/GTH PMA.
+  category: interface
+  subcategories:
+  - usb
+  - usb3
+  ip_family: usb3
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  fifoDepth:
+    type: int
+    default: 8
+    range: [4, 32]
+features:
+  mode:
+    type: choice
+    values: [device, host]
+    default: device
+  scrambler:
+    type: bool
+    default: true
+  gen:
+    type: choice
+    values: [gen1, gen2]
+    default: gen1
+emit:
+- kind: bsv
+  package: Usb3
+  module: mkUsb3
+  config_type: Usb3Cfg
+  interface: Usb3Ifc
+  ctrl: regs
+  pins:
+  - name: pipe
+    type: Usb3PipePins
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
