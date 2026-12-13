@@ -1,0 +1,25 @@
+package HdmDecode(
+  CciOp(..),
+  cxlDecodeOp,
+  cxlHdmCommitted,
+  cxlLsaInRange
+) where
+
+data CciOp = CciIdentify | CciHealth | CciLsaGet | CciLsaSet | CciEvtGet | CciEvtClr | CciUnsupported
+  deriving (Eq)
+
+cxlDecodeOp :: Bit 16 -> CciOp
+cxlDecodeOp op = case op of
+  0x4000 -> CciIdentify
+  0x4200 -> CciHealth
+  0x4102 -> CciLsaGet
+  0x4103 -> CciLsaSet
+  0x0100 -> CciEvtGet
+  0x0101 -> CciEvtClr
+  _      -> CciUnsupported
+
+cxlHdmCommitted :: Bit 1 -> Bit 1 -> Bit 32 -> Bool
+cxlHdmCommitted en commit sizeLo = en == 1 && commit == 1 && sizeLo /= 0
+
+cxlLsaInRange :: Bit 32 -> Bit 16 -> Integer -> Bool
+cxlLsaInRange pl0 plen nLsa = pl0 < fromInteger nLsa && plen <= 256

@@ -1,0 +1,58 @@
+name: cxl
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: cxl-xirang-bsv
+  display_name: CXL Type-3 Memory Device CCI & HDM Controller
+  summary: CXL Type-3 HDM decoder, CCI mailbox command engine, LSA storage, and optional event logger.
+  category: memory
+  subcategories:
+  - cxl
+  ip_family: cxl
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  lsaWords:
+    type: int
+    default: 16
+    range:
+    - 16
+    - 64
+    desc: Label Storage Area (LSA) size in 32-bit words
+features:
+  events:
+    type: bool
+    default: true
+    desc: Enable CXL event status, injection, and mailbox event log commands
+test:
+  extra:
+  - lsaWords: 32
+    events: true
+  - lsaWords: 16
+    events: false
+emit:
+- kind: bsv
+  package: Cxl
+  module: mkCxl
+  config_type: CxlCfg
+  interface: CxlIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

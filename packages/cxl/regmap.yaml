@@ -1,0 +1,103 @@
+ip: cxl
+contract: { aw: 8, dw: 32 }
+base: 0x1001E000
+size: 0x100
+regs:
+  - name: hdm_cap
+    offset: 0x00
+    desc: CXL HDM decoder capability
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: hdm_ctrl
+    offset: 0x04
+    desc: Global HDM decoder enable (bit 1)
+    fields: [{ name: en, bits: "1:1", sw: rw, hw: r, reset: 0 }]
+  - name: hdm0_base_lo
+    offset: 0x08
+    desc: HDM decoder 0 base low address
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: hdm0_size_lo
+    offset: 0x0C
+    desc: HDM decoder 0 size low bytes
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: hdm0_ctrl
+    offset: 0x10
+    desc: HDM decoder 0 commit bit 9
+    fields: [{ name: commit, bits: "9:9", sw: rw, hw: r, reset: 0 }]
+  - name: hdm0_sts
+    offset: 0x14
+    desc: HDM decoder 0 status (committed bit 10)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: mb_cap
+    offset: 0x20
+    desc: Mailbox payload size capability
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: mb_ctrl
+    offset: 0x24
+    desc: Mailbox control doorbell (bit 0)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: mb_cmd
+    offset: 0x28
+    desc: CCI command opcode[15:0] and payload length[31:16]
+    fields:
+      - { name: op, bits: "15:0", sw: rw, hw: r, reset: 0 }
+      - { name: len, bits: "31:16", sw: rw, hw: r, reset: 0 }
+  - name: mb_sts
+    offset: 0x2C
+    desc: CCI command status return code[15:0]
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: mb_pl0
+    offset: 0x30
+    desc: Command payload word 0
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: mb_pl1
+    offset: 0x34
+    desc: Command payload word 1
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: mb_rsp0
+    offset: 0x60
+    desc: Response payload word 0
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: mb_rsp1
+    offset: 0x64
+    desc: Response payload word 1
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: lsa_idx
+    offset: 0x40
+    desc: Direct LSA word read index
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: lsa_rdata
+    offset: 0x44
+    desc: Direct LSA word readback
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: event_sts
+    offset: 0x50
+    desc: Latched CXL event log bitmap
+    feature: events
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: event_inj
+    offset: 0x54
+    desc: Inject event bitmask W1S
+    feature: events
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: event_clr
+    offset: 0x58
+    desc: Clear event bitmask W1C
+    feature: events
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: event_en
+    offset: 0x5C
+    desc: Event interrupt enable mask
+    feature: events
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
