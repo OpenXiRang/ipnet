@@ -1,0 +1,92 @@
+ip: eswitch
+contract: { aw: 12, dw: 32 }
+base: 0x1000D000
+size: 0x1000
+params: [ports, macEntries]
+
+regs:
+  # 复位即转发、所有口开着：焊上板子不接管理口也能用
+  - name: ctrl
+    offset: 0x00
+    desc: control
+    fields:
+      - { name: en,    bits: "0:0", sw: rw, hw: r, reset: 1 }
+      - { name: learn, bits: "1:1", sw: rw, hw: r, reset: 1 }
+      - { name: flush, bits: "2:2", sw: rw, hw: r, reset: 0 }
+
+  - name: porten
+    offset: 0x04
+    desc: per port enable
+    fields: [ { name: val, width: ports, sw: rw, hw: r, reset: -1 } ]
+
+  - name: linkup
+    offset: 0x08
+    desc: per port link state, from hardware
+    fields: [ { name: val, width: ports, sw: r, hw: w, volatile: true } ]
+
+  # 802.1Q 8.8.3 与表 8-6：老化时间，单位秒，范围 10 到 1000000，默认 300。
+  # 超出范围按两端算（寄存器照收，WARL 还没做）
+  - name: agetime
+    offset: 0x10
+    desc: ageing time of learned entries, in seconds
+    fields: [ { name: val, width: 20, sw: rw, hw: r, reset: 300, legal: [ { min: 10, max: 1000000 } ] } ]
+
+  # 一秒有多少拍减一。拍数取决于装配的时钟，复位按 100 MHz
+  - name: tick
+    offset: 0x14
+    desc: clock cycles per second, minus one
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 99999999 } ]
+
+  - name: maclo
+    offset: 0x100
+    desc: learned address, low 32 bits, one per table entry
+    array: { count: macEntries, stride: 8 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: machi
+    offset: 0x104
+    desc: learned address high 16 bits, port and valid, one per table entry
+    array: { count: macEntries, stride: 8 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: rxcnt
+    offset: 0x300
+    desc: frames received per port
+    array: { count: ports, stride: 4 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: txcnt
+    offset: 0x340
+    desc: frames forwarded per port
+    array: { count: ports, stride: 4 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: drops
+    offset: 0x380
+    desc: frames per ingress port that missed an egress port because another frame held it
+    array: { count: ports, stride: 4 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  # 端口隔离式 VLAN：第 p 项里置 1 的出口，不许从 p 号入口转发过去。复位全 0，所有口互通；
+  # 两组口互相置上，就分成两个广播域
+  - name: isol
+    offset: 0x3C0
+    desc: egress ports each ingress port must not forward to
+    feature: vlan
+    array: { count: ports, stride: 4 }
+    fields: [ { name: val, width: ports, sw: rw, hw: r, reset: 0 } ]
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
