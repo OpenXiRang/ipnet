@@ -1,0 +1,24 @@
+package EcamAddr(
+  ecamSlot,
+  ecamOff,
+  ecamDevId,
+  pciBarMask0,
+  pciBarMask1
+) where
+
+ecamSlot :: Bit 12 -> Bit 4
+ecamSlot a = zeroExtend a[9:8]
+
+ecamOff :: Bit 12 -> Bit 6
+ecamOff a = a[7:2]
+
+ecamDevId :: Bit 4 -> Bit 32
+ecamDevId sl =
+  let did :: Bit 16 = 0x0001 + zeroExtend sl
+  in did ++ (0x5852 :: Bit 16)
+
+pciBarMask0 :: Bit 32 -> Bit 32
+pciBarMask0 v = v & 0xFFF00000
+
+pciBarMask1 :: Bit 32 -> Bit 32
+pciBarMask1 v = v & 0xFFFF0000

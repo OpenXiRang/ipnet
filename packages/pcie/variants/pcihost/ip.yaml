@@ -1,0 +1,58 @@
+name: pcihost
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: pcihost-xirang-bsv
+  display_name: PCIe ECAM Root Complex Host Bridge
+  summary: PCIe ECAM host bridge with configurable function slots, BAR size probing, MSI doorbell, and INTx routing.
+  category: infrastructure
+  subcategories:
+  - pci
+  ip_family: pcihost
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 12
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  slots:
+    type: int
+    default: 2
+    range:
+    - 1
+    - 4
+    desc: Number of populated ECAM device slots
+features:
+  msi:
+    type: bool
+    default: true
+    desc: Enable PCIe MSI capability and host doorbell capture
+test:
+  extra:
+  - slots: 4
+    msi: true
+  - slots: 1
+    msi: false
+emit:
+- kind: bsv
+  package: Pcihost
+  module: mkPcihost
+  config_type: PcihostCfg
+  interface: PcihostIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

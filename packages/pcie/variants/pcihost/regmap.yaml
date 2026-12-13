@@ -1,0 +1,55 @@
+ip: pcihost
+contract: { aw: 12, dw: 32 }
+base: 0x30000000
+size: 0x1000
+regs:
+  - name: bridge_ctrl
+    offset: 0x800
+    desc: Host bridge control (bit0 ECAM enable, bit1 MSI enable)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 3 }]
+  - name: ecam_hits
+    offset: 0x804
+    desc: ECAM config space transaction counter
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: msi_doorbell
+    offset: 0x808
+    desc: Write target to trigger MSI capture IRQ
+    feature: msi
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: msi_vec
+    offset: 0x80C
+    desc: Last latched MSI vector data
+    feature: msi
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: intx_raw
+    offset: 0x810
+    desc: Raw INTx and MSI status bitmap
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: intx_en
+    offset: 0x814
+    desc: Interrupt enable mask
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: intx_sts
+    offset: 0x818
+    desc: Masked active interrupt status
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: intx_inj
+    offset: 0x81C
+    desc: Software INTx inject W1S
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: intx_clr
+    offset: 0x820
+    desc: Interrupt W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: arch_id
+    offset: 0xFF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xFF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
