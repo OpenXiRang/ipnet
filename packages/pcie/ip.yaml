@@ -1,0 +1,58 @@
+name: pcie
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: pcie-tapeout-bsv
+  display_name: PCIe Gen1/Gen2 PIPE controller
+  summary: PCIe Gen1/Gen2 digital link and transaction layer (LTSSM, 3DW TLP framing, LCRC-32, BAR0 and MSI) over 16-bit PIPE for FPGA GTP/GTH PMA.
+  category: interface
+  subcategories:
+  - pcie
+  - bus
+  ip_family: pcie
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  barSizeBits:
+    type: int
+    default: 12
+    range: [8, 20]
+features:
+  role:
+    type: choice
+    values: [ep, rp]
+    default: ep
+  msi:
+    type: bool
+    default: true
+  gen:
+    type: choice
+    values: [gen1, gen2]
+    default: gen1
+emit:
+- kind: bsv
+  package: Pcie
+  module: mkPcie
+  config_type: PcieCfg
+  interface: PcieIfc
+  ctrl: regs
+  pins:
+  - name: pipe
+    type: PciePipePins
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

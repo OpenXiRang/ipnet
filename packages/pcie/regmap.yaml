@@ -1,0 +1,96 @@
+ip: pcie
+contract: { aw: 8, dw: 32 }
+base: 0x0
+size: 0x100
+params: []
+
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: link enable, loopback, MSI, IRQ enable and TLP triggers
+    fields:
+      - { name: en,       bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: lpbk,     bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: msi_en,   bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: irq_en,   bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: tx_send,  bits: "4:4", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: link_rst, bits: "5:5", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: msi_trig, bits: "6:6", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+
+  - name: bar0
+    offset: 0x04
+    desc: 32-bit BAR0 base address
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tx_hdr0
+    offset: 0x08
+    desc: transmit TLP DW0 header
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tx_hdr1
+    offset: 0x0C
+    desc: transmit TLP DW1 header
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tx_hdr2
+    offset: 0x10
+    desc: transmit TLP DW2 header
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tx_data
+    offset: 0x14
+    desc: transmit TLP 32-bit payload word
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: rx_hdr0
+    offset: 0x18
+    desc: received TLP DW0 header
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: rx_hdr1
+    offset: 0x1C
+    desc: received TLP DW1 header
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: rx_hdr2
+    offset: 0x20
+    desc: received TLP DW2 header
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: rx_data
+    offset: 0x24
+    desc: received TLP 32-bit payload word
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: sts
+    offset: 0x28
+    desc: LTSSM state, link status and W1C interrupts
+    fields:
+      - { name: ltssm,    bits: "2:0", sw: r,  hw: w, volatile: true }
+      - { name: link_up,  bits: "3:3", sw: r,  hw: w, volatile: true }
+      - { name: tx_busy,  bits: "4:4", sw: r,  hw: w, volatile: true }
+      - { name: rx_valid, bits: "5:5", sw: r,  hw: w, volatile: true }
+      - { name: lcrc_ok,  bits: "6:6", sw: r,  hw: w, volatile: true }
+      - { name: tlp_rx,   bits: "7:7", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: link_chg, bits: "8:8", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: msi_sent, bits: "9:9", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+
+  - name: irq_set
+    offset: 0x2C
+    desc: write 1 to inject software interrupt
+    fields: [ { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
