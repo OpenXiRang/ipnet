@@ -83,7 +83,7 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
 
   Reg#(Bool)    txStartPend[2] <- mkCReg(2, False);
   Reg#(Bool)    ulpiGoPend[2]  <- mkCReg(2, False);
-  Reg#(Maybe#(Tuple3#(Bit#(8), Bit#(4), Bit#(1)))) swTxBuf[2] <- mkCReg(2, tagged Invalid);
+  Reg#(Bool) swTxPend[2] <- mkCReg(2, False);
   Reg#(Bool)    swRxPop[2]     <- mkCReg(2, False);
   Reg#(Bit#(1)) txLastR        <- mkReg(0);
 
@@ -131,11 +131,11 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
   Reg#(Bit#(8))  hbCmd    <- mkReg(0);
   Reg#(Bit#(32)) hbAddr   <- mkReg(0);
   Reg#(Bit#(32)) hbWdata  <- mkReg(0);
-  Reg#(Bool)     hbReqV   <- mkReg(False);
-  Reg#(RegReq#(32, 32)) hbReqR <- mkReg(unpack(0));
-  Wire#(Bool)           hbRdy  <- mkDWire(False);
-  Wire#(Bool)           hbRspV <- mkDWire(False);
-  Wire#(RegRsp#(32))    hbRspX <- mkDWire(unpack(0));
+  Reg#(Bool)            hbReqV[2] <- mkCReg(2, False);
+  Reg#(RegReq#(32, 32)) hbReqR[2] <- mkCReg(2, unpack(0));
+  Reg#(Bool)            hbRdy  <- mkReg(False);
+  Reg#(Bool)            hbRspV <- mkReg(False);
+  Reg#(RegRsp#(32))     hbRspX <- mkReg(unpack(0));
   Reg#(Bool)            hbRxPop[2] <- mkCReg(2, False);
   Reg#(Maybe#(Bit#(8))) hbTxBuf[2] <- mkCReg(2, tagged Invalid);
   Reg#(Bool)            hbTxStart[2] <- mkCReg(2, False);
@@ -175,7 +175,7 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
 
   // 软件写入事件锁存（不读普通配置寄存器，消除与 tx_rx_step 的调度环）
   rule sw_latch_tx (rg.tx_data_data_wr);
-    swTxBuf[1] <= tagged Valid tuple3(rg.tx_data_data, rg.tx_data_pid, rg.tx_data_last);
+    swTxPend[1] <= True;
   endrule
   rule sw_latch_rx (rg.rx_data_data_rd);
     swRxPop[1] <= True;
@@ -202,11 +202,11 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
 
   rule tx_rx_step;
     // TX/RX FIFO 与软件缓存同步
-    if (swTxBuf[0] matches tagged Valid {.d, .p, .l}) begin
-      if (txFifo.notFull) txFifo.enq(d);
-      txPidR <= p;
-      txLastR <= l;
-      swTxBuf[0] <= tagged Invalid;
+    if (swTxPend[0]) begin
+      if (txFifo.notFull) txFifo.enq(rg.tx_data_data);
+      txPidR <= rg.tx_data_pid;
+      txLastR <= rg.tx_data_last;
+      swTxPend[0] <= False;
     end else if (hbTxBuf[1] matches tagged Valid .hd) begin
       if (txFifo.notFull) txFifo.enq(hd);
       txPidR <= 4'b0011;
@@ -528,8 +528,8 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
                 Bit#(32) fullA = {b, hbAddr[23:0]};
                 hbAddr <= fullA;
                 if (hbCmd == 8'h02) begin
-                  hbReqR <= RegReq { addr: fullA, write: False, wdata: 0, wstrb: 0 };
-                  hbReqV <= True;
+                  hbReqR[0] <= RegReq { addr: fullA, write: False, wdata: 0, wstrb: 0 };
+                  hbReqV[0] <= True;
                   hbSt <= HbReq;
                   hbIdx <= 0;
                 end else begin
@@ -542,8 +542,8 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
               4'd8: begin
                 Bit#(32) fullD = {b, hbWdata[23:0]};
                 hbWdata <= fullD;
-                hbReqR <= RegReq { addr: hbAddr, write: (hbCmd == 8'h01), wdata: fullD, wstrb: 4'hF };
-                hbReqV <= True;
+                hbReqR[0] <= RegReq { addr: hbAddr, write: (hbCmd == 8'h01), wdata: fullD, wstrb: 4'hF };
+                hbReqV[0] <= True;
                 hbSt <= HbReq;
                 hbIdx <= 0;
               end
@@ -554,7 +554,7 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
       end
       HbReq: begin
         if (hbRdy) begin
-          hbReqV <= False;
+          hbReqV[0] <= False;
           if (hbRspV) begin
             if (hbCmd == 8'h02) begin
               hbTxBuf[0] <= tagged Valid hbRspX.rdata[7:0];
@@ -599,8 +599,8 @@ module mkUsb2#(Usb2Cfg cfg)(Usb2Ifc#(aw, dw, endpoints, fifoDepth))
   endinterface
 
   interface RegManager mgr;
-    method Bool valid = hbReqV;
-    method RegReq#(32, 32) req = hbReqR;
+    method Bool valid = hbReqV[1] && !hbRdy;
+    method RegReq#(32, 32) req = hbReqR[1];
     method Action ready(Bool x);
       hbRdy <= x;
     endmethod
