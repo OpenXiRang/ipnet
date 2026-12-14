@@ -17,7 +17,7 @@ identity:
   ip_family: cxl
   integration_profile:
   - apb4-slave
-  maturity: simulated
+  maturity: formal
 contract:
   version: 1
   ctrl:
