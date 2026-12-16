@@ -6,6 +6,9 @@ package Serdes(
 ) where
 
 import RegIf
+import SerdesAbi
+import SerdesPma
+import SerdesPcs
 import SerdesRegs
 import Code8b10b
 import Prbs
@@ -22,6 +25,8 @@ interface SerdesPins w =
 interface SerdesIfc aw dw w =
   regs :: RegIf aw dw
   pins :: SerdesPins w
+  pipe :: PcsPipeIfc w
+  pma  :: PmaLaneIfc w
 
 prbsStep :: Bool -> Bit 15 -> (Bit 15, Bit 8)
 prbsStep True  st = prbs15Next st
@@ -42,11 +47,13 @@ mkCRegPair v = do
 mkSerdes :: (IsModule m c,
              Mul (TDiv dw 8) 8 dw,
              Add _a 8 aw, Add _b 1 dw, Add _c 8 dw, Add _d 17 dw,
-             Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw) =>
+             Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw, Add _i 1 w) =>
             SerdesCfg -> m (SerdesIfc aw dw w)
 mkSerdes cfg = module
   r :: SerdesRegsIfc aw dw <- mkSerdesRegs
 
+  pmaLane  :: BehavPmaIfc w <- mkBehavPmaLane 1
+  pcsLane  :: SerdesPcsLaneIfc w <- mkSerdesPcsLane Code8b10b
   rxPin    :: Wire (Bit w)  <- mkBypassWire
   txSym    :: Reg (Bit 10)  <- mkReg 0x0FA
   txRd     :: Reg (Bit 1)   <- mkReg 0
@@ -148,3 +155,5 @@ mkSerdes cfg = module
   interface
     regs = r.regs
     pins = pinsIfc
+    pipe = pcsLane.pipe
+    pma  = pmaLane.lane

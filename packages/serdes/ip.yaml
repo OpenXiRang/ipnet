@@ -1,18 +1,19 @@
 name: serdes
-version: 0.2.0
+version: 0.3.0
 spec: '2.0'
 kind: ip
 layer: L4
 lang: bh
 identity:
   slug: serdes-openxirang-bsv
-  display_name: Parameterized SerDes PCS
-  summary: Parameterized 8b/10b encoder/decoder, K28.5 comma detect, PRBS-7/15 BIST,
-    and RegIf control interface.
+  display_name: Parameterized SerDes PCS/PMA
+  summary: Unified SerDes PCS/PMA built on xrabi SerdesAbi and xrphy SerdesPcs/SerdesPma,
+    supporting 8b/10b, 64b/66b, PRBS-7/15/23/31, elastic buffer, oversample CDR, and RegIf.
   category: interface
   subcategories:
   - serdes
   - pcs
+  - pma
   ip_family: serdes
   integration_profile:
   - apb4-slave
@@ -24,6 +25,14 @@ contract:
     aw: 8
     dw: 32
 params:
+  lanes:
+    type: choice
+    values:
+    - 1
+    - 2
+    - 4
+    default: 1
+    desc: Number of SerDes lanes
   width:
     type: choice
     values:
@@ -31,20 +40,54 @@ params:
     - 10
     default: 10
     desc: Parallel lane width (10-bit for 8b/10b, 8-bit raw)
+  coding:
+    type: choice
+    values:
+    - raw
+    - 8b10b
+    - 64b66b
+    default: 8b10b
+    desc: Line coding scheme
+  speed_tier:
+    type: choice
+    values:
+    - low
+    - mid
+    - high
+    default: mid
+    desc: Speed tier (low=oversample digital, mid/high=GT/PMA)
 features:
   prbs:
     type: bool
     default: true
-    desc: Enable PRBS-7 / PRBS-15 BIST generator and checker
+    desc: Enable PRBS-7/15/23/31 BIST generator and checker
   code8b10b:
     type: bool
     default: true
     desc: Enable 8b/10b PCS codec and K28.5 comma detection
+  elastic_buf:
+    type: bool
+    default: true
+    desc: Enable clock-compensation elastic buffer
+  oversample_cdr:
+    type: bool
+    default: false
+    desc: Enable all-digital 4x oversampling CDR for low-speed I/O
+  loopback:
+    type: bool
+    default: true
+    desc: Enable PCS/PMA near-end loopback
 test:
   noarea:
+  - lanes
   - width
+  - coding
+  - speed_tier
   - prbs
   - code8b10b
+  - elastic_buf
+  - oversample_cdr
+  - loopback
 emit:
 - kind: bsv
   package: Serdes
@@ -61,6 +104,7 @@ emit:
   bus: apb4
 deps:
   xrabi: ^0.1
+  xrphy: ^0.1
 dev_deps:
   amba: ^0.1
 sched:
