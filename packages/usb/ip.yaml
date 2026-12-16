@@ -97,3 +97,7 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+tasks:
+  cdc:
+    desc: Run 50MHz/48MHz/60MHz async CDC Bluesim test
+    run: htest/cdc.sh

@@ -1,0 +1,150 @@
+package Serdes(
+  SerdesCfg(..),
+  SerdesPins(..),
+  SerdesIfc(..),
+  mkSerdes
+) where
+
+import RegIf
+import SerdesRegs
+import Code8b10b
+import Prbs
+
+struct SerdesCfg =
+  prbs      :: Bool
+  code8b10b :: Bool
+ deriving (Bits, Eq)
+
+interface SerdesPins w =
+  tx_data :: Bit w {-# always_ready, result = "tx_data" #-}
+  rx_data :: Bit w -> Action {-# always_ready, always_enabled, prefix = "", arg_names = [rx_data] #-}
+
+interface SerdesIfc aw dw w =
+  regs :: RegIf aw dw
+  pins :: SerdesPins w
+
+prbsStep :: Bool -> Bit 15 -> (Bit 15, Bit 8)
+prbsStep True  st = prbs15Next st
+prbsStep False st =
+  let p7 = prbs7Next (truncate st)
+  in (zeroExtend p7.fst, p7.snd)
+
+truncTx :: (Add _e 8 w, Add _f w 16) => Bit 10 -> Bit w
+truncTx s =
+  let z :: Bit 16 = zeroExtend s
+  in truncate z
+
+mkCRegPair :: (IsModule m c, Bits a sa) => a -> m (Reg a, Reg a)
+mkCRegPair v = do
+  arr :: Array (Reg a) <- mkCReg 2 v
+  return (primSelectFn noPosition arr 0, primSelectFn noPosition arr 1)
+
+mkSerdes :: (IsModule m c,
+             Mul (TDiv dw 8) 8 dw,
+             Add _a 8 aw, Add _b 1 dw, Add _c 8 dw, Add _d 17 dw,
+             Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw) =>
+            SerdesCfg -> m (SerdesIfc aw dw w)
+mkSerdes cfg = module
+  r :: SerdesRegsIfc aw dw <- mkSerdesRegs
+
+  rxPin    :: Wire (Bit w)  <- mkBypassWire
+  txSym    :: Reg (Bit 10)  <- mkReg 0x0FA
+  txRd     :: Reg (Bit 1)   <- mkReg 0
+  rxRd     :: Reg (Bit 1)   <- mkReg 0
+  rxDat    :: Reg (Bit 8)   <- mkReg 0
+  rxK      :: Reg Bool      <- mkReg False
+  rxErr    :: Reg Bool      <- mkReg False
+  locked   :: Reg Bool      <- mkReg False
+  prbsTx   :: Reg (Bit 15)  <- mkReg 0x7FFF
+  prbsRx   :: Reg (Bit 15)  <- mkReg 0x7FFF
+  prbsSync :: Reg (Bit 2)   <- mkReg 0
+  prbsPrev :: Reg (Bit 8)   <- mkReg 0
+  errCnt   :: Reg (Bit 16)  <- mkReg 0
+  (clr0, clr1) <- mkCRegPair False
+
+  rules
+    "latch_clr": when r.err_clr_clr_wr ==>
+      clr1 := True
+
+    "step": when True ==> do
+      let en     :: Bool = r.ctrl_en == 1
+          lpbk   :: Bool = r.ctrl_lpbk == 1
+          encEn  :: Bool = cfg.code8b10b && (r.ctrl_enc_en == 1) && (valueOf w == 10)
+          prbsEn :: Bool = cfg.prbs && (r.ctrl_prbs_en == 1)
+          prbs15 :: Bool = r.ctrl_prbs_mode == 1
+
+          txRes :: (Bit 15, Bit 8) =
+            if en && prbsEn then prbsStep prbs15 prbsTx
+            else (prbsTx, r.txdata)
+          nPrbsTx = txRes.fst
+          rawByte = txRes.snd
+
+          encRes :: (Bit 10, Bit 1) =
+            if en && encEn then
+              let eo :: EncOut = encode8b10b rawByte (r.ctrl_tx_k == 1) txRd
+              in (eo.sym, eo.rd)
+            else (zeroExtend rawByte, txRd)
+          nTx   = encRes.fst
+          nTxRd = encRes.snd
+
+          rxWide :: Bit 16 = zeroExtend rxPin
+          rxIn   :: Bit 10 = if lpbk then txSym else truncate rxWide
+
+          decRes :: (Bit 8, Bool, Bool, Bit 1, Bool) =
+            if en && encEn then
+              let d_ :: DecOut = decode8b10b rxIn rxRd
+              in (d_.dat, d_.isk, d_.err, d_.rd, if isK285 rxIn then True else locked)
+            else (rxIn[7:0], False, False, rxRd, locked)
+
+          nErrCnt0 :: Bit 16 = if clr0 then 0 else errCnt
+
+      prbsTx := nPrbsTx
+      txSym  := nTx
+      txRd   := nTxRd
+      rxDat  := decRes.fst
+      rxK    := decRes.snd.fst
+      rxErr  := decRes.snd.snd.fst
+      rxRd   := decRes.snd.snd.snd.fst
+      locked := if en then decRes.snd.snd.snd.snd else False
+
+      let prbsRes :: (Bit 15, Bit 2, Bit 8, Bit 16) =
+            if en && prbsEn then
+              let pNext :: (Bit 15, Bit 8) = prbsStep prbs15 prbsRx
+                  pRxNext = pNext.fst
+                  expByte = pNext.snd
+              in if prbsSync < 2 then
+                   let nextRx = if decRes.fst /= 0 then
+                                  if prbs15 then prbsPrev[6:0] ++ decRes.fst else zeroExtend decRes.fst[6:0]
+                                else prbsRx
+                       nextSync = if decRes.fst /= 0 then prbsSync + 1 else prbsSync
+                   in (nextRx, nextSync, decRes.fst, 0)
+                 else
+                   let inc = if decRes.fst /= expByte && not clr0 then 1 else 0
+                   in (pRxNext, prbsSync, prbsPrev, inc)
+            else (prbsRx, 0, prbsPrev, 0)
+
+      prbsRx   := prbsRes.fst
+      prbsSync := prbsRes.snd.fst
+      prbsPrev := prbsRes.snd.snd.fst
+
+      let decInc :: Bit 16 = if decRes.snd.snd.fst && not clr0 then 1 else 0
+      errCnt := nErrCnt0 + prbsRes.snd.snd.snd + decInc
+      clr0   := False
+
+    "show": when True ==> do
+      r.rxdata_val_in rxDat
+      r.rxdata_isk_in (if rxK then 1 else 0)
+      r.rxdata_err_in (if rxErr then 1 else 0)
+      r.status_locked_in (if locked then 1 else 0)
+      r.status_err_cnt_in errCnt
+      r.arch_id_in 0x0600_0034
+      r.cap_in (0 ++ pack (valueOf w == 10) ++ pack cfg.code8b10b ++ pack cfg.prbs)
+      r.version_in 0x0003_0000
+
+  let pinsIfc :: SerdesPins w =
+        interface SerdesPins
+          tx_data = truncTx txSym
+          rx_data d = rxPin := d
+  interface
+    regs = r.regs
+    pins = pinsIfc
