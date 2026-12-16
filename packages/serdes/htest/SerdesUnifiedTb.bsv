@@ -16,8 +16,6 @@ module mkSerdesUnifiedTb(Empty);
 
   rule wire_loop;
     dut.pins.rx_data(dut.pins.tx_data);
-    dut.pma.rx_data(dut.pma.tx_data);
-    dut.pma.rx_valid(True);
   endrule
 
   rule run_seq (step < 12);
@@ -35,9 +33,6 @@ module mkSerdesUnifiedTb(Empty);
     end else if (step == 9) begin
       let st <- dut.regs.access(RegReq { addr: 8'h0C, write: False, wdata: 0, wstrb: 4'hF });
       if (st.rdata[0] != 1) $finish(1);
-    end else if (step == 10) begin
-      dut.pipe.tx_data(10'h2AA);
-      dut.pipe.tx_ctrl(4'h1);
     end else if (step == 11) begin
       $display("PASS SerdesUnifiedTb");
       $finish(0);

@@ -31,8 +31,6 @@ interface SerdesPins w =
 interface SerdesIfc aw dw w =
   regs :: RegIf aw dw
   pins :: SerdesPins w
-  pipe :: PcsPipeIfc w
-  pma  :: PmaLaneIfc w
 
 prbsStep :: Bool -> Bit 15 -> (Bit 15, Bit 8)
 prbsStep True  st = prbs15Next st
@@ -161,5 +159,3 @@ mkSerdes cfg = module
   interface
     regs = r.regs
     pins = pinsIfc
-    pipe = pcsLane.pipe
-    pma  = pmaLane.lane
