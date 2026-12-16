@@ -14,8 +14,14 @@ import Code8b10b
 import Prbs
 
 struct SerdesCfg =
-  prbs      :: Bool
-  code8b10b :: Bool
+  lanes         :: Bit 4
+  coding        :: Bit 2
+  speed_tier    :: Bit 2
+  prbs          :: Bool
+  code8b10b     :: Bool
+  elastic_buf   :: Bool
+  oversample_cdr :: Bool
+  loopback      :: Bool
  deriving (Bits, Eq)
 
 interface SerdesPins w =
@@ -75,7 +81,7 @@ mkSerdes cfg = module
 
     "step": when True ==> do
       let en     :: Bool = r.ctrl_en == 1
-          lpbk   :: Bool = r.ctrl_lpbk == 1
+          lpbk   :: Bool = cfg.loopback && (r.ctrl_lpbk == 1)
           encEn  :: Bool = cfg.code8b10b && (r.ctrl_enc_en == 1) && (valueOf w == 10)
           prbsEn :: Bool = cfg.prbs && (r.ctrl_prbs_en == 1)
           prbs15 :: Bool = r.ctrl_prbs_mode == 1

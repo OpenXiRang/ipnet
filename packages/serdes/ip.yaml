@@ -43,19 +43,19 @@ params:
   coding:
     type: choice
     values:
-    - raw
-    - 8b10b
-    - 64b66b
-    default: 8b10b
-    desc: Line coding scheme
+    - 0
+    - 1
+    - 2
+    default: 1
+    desc: Line coding scheme (0=raw, 1=8b10b, 2=64b66b)
   speed_tier:
     type: choice
     values:
-    - low
-    - mid
-    - high
-    default: mid
-    desc: Speed tier (low=oversample digital, mid/high=GT/PMA)
+    - 0
+    - 1
+    - 2
+    default: 1
+    desc: Speed tier (0=low, 1=mid, 2=high)
 features:
   prbs:
     type: bool

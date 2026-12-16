@@ -22,8 +22,14 @@ import Serdes::*;
 (* synthesize *)
 module mkSerdes{label}Tb(Empty);
   SerdesIfc#(8, 32, {width}) dut <- mkSerdes(SerdesCfg {{
+    lanes: 1,
+    coding: 1,
+    speed_tier: 1,
     prbs: {str(prbs).title()},
-    code8b10b: {str(code8b10b).title()}
+    code8b10b: {str(code8b10b).title()},
+    elastic_buf: True,
+    oversample_cdr: False,
+    loopback: True
   }});
 
   Reg#(Bit#(8))  step <- mkConfigReg(0);
