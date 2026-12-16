@@ -15,7 +15,7 @@ endinterface
 (* synthesize *)
 (* default_clock_osc = "clk", default_reset = "rst_n" *)
 module mkSerdesWrap_10(SerdesWrapIfc);
-  SerdesIfc#(8, 32, 10) m <- mkSerdes(SerdesCfg { prbs: True, code8b10b: True });
+  SerdesIfc#(8, 32, 1, 10, 1, 1) m <- mkSerdes(SerdesCfg { prbs: True, code8b10b: True, elastic_buf: True, oversample_cdr: False, loopback: True });
   Apb4SlavePins#(8, 32) sl <- mkApb4Bind(m.regs);
 
   interface bus = sl;

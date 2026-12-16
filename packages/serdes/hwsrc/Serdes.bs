@@ -14,21 +14,18 @@ import Code8b10b
 import Prbs
 
 struct SerdesCfg =
-  lanes         :: Bit 4
-  coding        :: Bit 2
-  speed_tier    :: Bit 2
-  prbs          :: Bool
-  code8b10b     :: Bool
-  elastic_buf   :: Bool
+  prbs           :: Bool
+  code8b10b      :: Bool
+  elastic_buf    :: Bool
   oversample_cdr :: Bool
-  loopback      :: Bool
+  loopback       :: Bool
  deriving (Bits, Eq)
 
 interface SerdesPins w =
   tx_data :: Bit w {-# always_ready, result = "tx_data" #-}
   rx_data :: Bit w -> Action {-# always_ready, always_enabled, prefix = "", arg_names = [rx_data] #-}
 
-interface SerdesIfc aw dw w =
+interface (SerdesIfc :: # -> # -> # -> # -> # -> # -> *) aw dw lanes w coding speed_tier =
   regs :: RegIf aw dw
   pins :: SerdesPins w
 
@@ -52,7 +49,7 @@ mkSerdes :: (IsModule m c,
              Mul (TDiv dw 8) 8 dw,
              Add _a 8 aw, Add _b 1 dw, Add _c 8 dw, Add _d 17 dw,
              Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw, Add _i 1 w) =>
-            SerdesCfg -> m (SerdesIfc aw dw w)
+            SerdesCfg -> m (SerdesIfc aw dw lanes w coding speed_tier)
 mkSerdes cfg = module
   r :: SerdesRegsIfc aw dw <- mkSerdesRegs
 

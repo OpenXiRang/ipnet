@@ -8,9 +8,8 @@ import Serdes::*;
 
 (* synthesize *)
 module mkSerdesUnifiedTb(Empty);
-  SerdesIfc#(8, 32, 10) dut <- mkSerdes(SerdesCfg {
-    lanes: 1, coding: 1, speed_tier: 1, prbs: True, code8b10b: True,
-    elastic_buf: True, oversample_cdr: False, loopback: True
+  SerdesIfc#(8, 32, 1, 10, 1, 1) dut <- mkSerdes(SerdesCfg {
+    prbs: True, code8b10b: True, elastic_buf: True, oversample_cdr: False, loopback: True
   });
   Reg#(Bit#(8)) step <- mkConfigReg(0);
 

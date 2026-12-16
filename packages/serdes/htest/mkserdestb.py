@@ -8,9 +8,15 @@ out.mkdir(parents=True, exist_ok=True)
 cfg = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 label = cfg.get("label", "")
 k = cfg.get("knobs", {})
+lanes = int(k.get("lanes", 1))
 width = int(k.get("width", 10))
+coding = int(k.get("coding", 1))
+speed_tier = int(k.get("speed_tier", 1))
 prbs = bool(k.get("prbs", True))
 code8b10b = bool(k.get("code8b10b", True))
+elastic_buf = bool(k.get("elastic_buf", True))
+oversample_cdr = bool(k.get("oversample_cdr", False))
+loopback = bool(k.get("loopback", True))
 cap_val = (int(width == 10) << 2) | (int(code8b10b) << 1) | int(prbs)
 
 txt = f'''package Serdes{label}Tb;
@@ -21,15 +27,12 @@ import Serdes::*;
 
 (* synthesize *)
 module mkSerdes{label}Tb(Empty);
-  SerdesIfc#(8, 32, {width}) dut <- mkSerdes(SerdesCfg {{
-    lanes: 1,
-    coding: 1,
-    speed_tier: 1,
+  SerdesIfc#(8, 32, {lanes}, {width}, {coding}, {speed_tier}) dut <- mkSerdes(SerdesCfg {{
     prbs: {str(prbs).title()},
     code8b10b: {str(code8b10b).title()},
-    elastic_buf: True,
-    oversample_cdr: False,
-    loopback: True
+    elastic_buf: {str(elastic_buf).title()},
+    oversample_cdr: {str(oversample_cdr).title()},
+    loopback: {str(loopback).title()}
   }});
 
   Reg#(Bit#(8))  step <- mkConfigReg(0);
