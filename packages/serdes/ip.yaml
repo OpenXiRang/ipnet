@@ -7,8 +7,8 @@ lang: bh
 identity:
   slug: serdes-openxirang-bsv
   display_name: Parameterized SerDes PCS/PMA
-  summary: Unified SerDes PCS/PMA built on xrabi SerdesAbi and xrphy SerdesPcs/SerdesPma,
-    supporting 8b/10b, 64b/66b, PRBS-7/15/23/31, elastic buffer, oversample CDR, and RegIf.
+  summary: "[RC/RFC] Unified SerDes PCS/PMA built on xrabi SerdesAbi and xrphy SerdesPcs/SerdesPma,
+    supporting 8b/10b, 64b/66b, PRBS-7/15/23/31, elastic buffer, oversample CDR, and RegIf."
   category: interface
   subcategories:
   - serdes
