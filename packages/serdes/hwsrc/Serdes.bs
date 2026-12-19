@@ -11,7 +11,6 @@ import SerdesPma
 import SerdesPcs
 import SerdesRegs
 import Code8b10b
-import Prbs
 
 struct SerdesCfg =
   prbs           :: Bool
@@ -30,10 +29,12 @@ interface (SerdesIfc :: # -> # -> # -> # -> # -> # -> *) aw dw lanes w coding sp
   pins :: SerdesPins w
 
 prbsStep :: Bool -> Bit 15 -> (Bit 15, Bit 8)
-prbsStep True  st = prbs15Next st
+prbsStep True  st =
+  let (ns, b) = prbsStepN Prbs15 (zeroExtend st)
+  in (truncate ns, b)
 prbsStep False st =
-  let p7 = prbs7Next (truncate st)
-  in (zeroExtend p7.fst, p7.snd)
+  let (ns, b) = prbsStepN Prbs7 (zeroExtend st)
+  in (truncate ns, b)
 
 truncTx :: (Add _e 8 w, Add _f w 16) => Bit 10 -> Bit w
 truncTx s =

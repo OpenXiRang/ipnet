@@ -63,6 +63,7 @@ emit:
   bus: apb4
 deps:
   xrabi: ^0.1
+  xrphy: ^0.1
 dev_deps:
   amba: ^0.1
 sched:
@@ -72,3 +73,5 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+requires:
+- tech.phy.hard_serdes

@@ -79,3 +79,5 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+requires:
+- tech.phy.oversample

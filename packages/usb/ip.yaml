@@ -84,6 +84,7 @@ emit:
   bus: apb4
 deps:
   xrabi: ^0.1
+  xrphy: ^0.1
 dev_deps:
   amba: ^0.1
 dt:
@@ -101,3 +102,5 @@ tasks:
   cdc:
     desc: Run 50MHz/48MHz/60MHz async CDC Bluesim test
     run: htest/cdc.sh
+requires:
+- tech.phy.oversample
