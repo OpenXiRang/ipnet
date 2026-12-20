@@ -3,7 +3,9 @@ version: 0.1.0
 spec: '2.0'
 kind: ip
 layer: L4
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: eth-openxirang-bsv
   display_name: Unified Ethernet MAC Controller (RMII / PTP / BD-DMA / 1G / 10G)

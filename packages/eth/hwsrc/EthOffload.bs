@@ -1,0 +1,31 @@
+package EthOffload(
+  onesCompAdd16,
+  checksumFinalize,
+  isPtpEventFrame,
+  SgDesc(..),
+  sgDescOwned
+) where
+
+-- 16-bit 1's-complement carry-folded checksum step for IPv4/TCP/UDP offload.
+onesCompAdd16 :: Bit 16 -> Bit 16 -> Bit 16
+onesCompAdd16 a b =
+  let sum :: Bit 17 = (zeroExtend a) + (zeroExtend b)
+      fold :: Bit 16 = (truncate sum) + (zeroExtend sum[16:16])
+  in fold
+
+checksumFinalize :: Bit 16 -> Bit 16
+checksumFinalize s = invert s
+
+-- Detect IEEE 1588v2 PTP Event frame by EtherType 0x88F7 or UDP port 319.
+isPtpEventFrame :: Bit 16 -> Bit 16 -> Bool
+isPtpEventFrame ethType udpDstPort = (ethType == 16'h88F7) || (udpDstPort == 16'd319)
+
+struct SgDesc =
+    addr  :: Bit 32
+    len   :: Bit 16
+    owned :: Bool
+    last  :: Bool
+  deriving (Bits, Eq, FShow)
+
+sgDescOwned :: SgDesc -> Bool
+sgDescOwned d = d.owned
