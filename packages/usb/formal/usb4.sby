@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal usb4_fv.sv
+prep -top usb4_fv
+
+[files]
+usb4_fv.sv

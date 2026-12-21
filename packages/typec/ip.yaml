@@ -3,12 +3,14 @@ version: 0.1.0
 spec: '2.0'
 kind: ip
 layer: L4
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: typec-openxirang-bsv
-  display_name: USB Type-C PD BMC and CC controller
-  summary: USB Type-C CC attach/orientation detector and USB Power Delivery 4b/5b
-    BMC PHY/MAC controller with CRC-32.
+  display_name: USB Type-C PD 3.2 EPR and CC controller
+  summary: USB Type-C CC attach/orientation detector, USB PD 3.2 SPR/EPR (up to 240W),
+    Enter_USB, DP Alt-Mode VDM, and PR/DR swap controller with 4b/5b BMC and CRC-32.
   category: interface
   subcategories:
   - usb

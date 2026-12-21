@@ -8,9 +8,9 @@ lang:
 - bh
 identity:
   slug: usb-openxirang-bsv
-  display_name: Unified USB Controller (USB2 / USB3 / xHCI)
-  summary: Configurable USB 2.0 controller (device/host/otg, FS/ULPI PHY) in BH +
-    BSV.
+  display_name: Unified USB Controller (USB2 / USB3 / xHCI / USB4)
+  summary: Configurable USB 2.0/3.x/xHCI/USB4 controller (device/host/otg, FS/ULPI,
+    SuperSpeed PIPE, xHCI 1.2 TRB DMA, USB4 router and 4 protocol tunnels) in BH + BSV.
   category: interface
   subcategories:
   - usb

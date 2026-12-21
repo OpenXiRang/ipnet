@@ -1,0 +1,16 @@
+[tasks]
+prove
+
+[options]
+mode prove
+depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal typec_pd_fv.sv
+prep -top typec_pd_fv
+
+[files]
+typec_pd_fv.sv

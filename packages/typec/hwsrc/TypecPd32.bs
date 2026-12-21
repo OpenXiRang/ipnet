@@ -1,0 +1,91 @@
+package TypecPd32(
+  PdRoleState(..),
+  EprState(..),
+  AltModeState(..),
+  mkEprPdo,
+  mkEnterUsbDo,
+  mkDpCfgVdm,
+  pdRoleSwapNext,
+  eprFsmNext,
+  altModeFsmNext
+) where
+
+-- USB PD 3.2 EPR (28V/36V/48V, up to 240W), Enter_USB (EUDO), DP Alt-Mode VDM & PR/DR Swap
+data PdRoleState = RoleSink | RoleSource | RolePrSwapping | RoleDrSwapping
+ deriving (Bits, Eq)
+
+data EprState = EprOff | EprEntering | EprActive | EprKeepAlive
+ deriving (Bits, Eq)
+
+data AltModeState = AltIdle | AltDiscId | AltDiscSvid | AltDiscMode | AltEntered | AltDpCfg
+ deriving (Bits, Eq)
+
+-- Fixed Supply PDO (SPR/EPR): type=00, voltage in 50mV units, current in 10mA units
+mkEprPdo :: UInt 10 -> UInt 10 -> Bit 32
+mkEprPdo v50mV i10mA =
+  let eprCap :: Bit 1 = if v50mV > 400 then 1'b1 else 1'b0 -- >20V marks EPR capable
+      flags  :: Bit 11 = 6'b000000 ++ eprCap ++ 4'b0000
+  in flags ++ 1'b0 ++ pack v50mV ++ pack i10mA
+
+-- Enter_USB Data Object (USB PD 3.2 Table 6-46): mode=00(USB2)/01(USB3)/10(USB4), speed, cable
+mkEnterUsbDo :: Bit 3 -> Bit 3 -> Bit 2 -> Bit 32
+mkEnterUsbDo usbMode usbSpeed cableType =
+  1'b0 ++ usbMode ++ 3'b000 ++ usbSpeed ++ 2'b00 ++ cableType ++ 18'b0
+
+-- DisplayPort Alt-Mode Structured VDM header (SVID = 0xFF01, SVDM = 1)
+mkDpCfgVdm :: Bit 5 -> Bit 1 -> Bit 32
+mkDpCfgVdm cmd isAck =
+  let cmdType :: Bit 2 = if isAck == 1'b1 then 2'b01 else 2'b00
+  in 16'hFF01 ++ 1'b1 ++ 2'b10 ++ 2'b00 ++ 3'b000 ++ cmdType ++ 1'b0 ++ cmd
+
+-- PR_Swap / DR_Swap transition helper (cmd: 1=PR_Swap, 2=DR_Swap, 3=Accept, 4=Reject/Exit)
+pdRoleSwapNext :: PdRoleState -> Bit 3 -> PdRoleState
+pdRoleSwapNext st cmd =
+  case st of
+    RoleSink ->
+      if cmd == 3'd1 then RolePrSwapping
+      else if cmd == 3'd2 then RoleDrSwapping
+      else RoleSink
+    RoleSource ->
+      if cmd == 3'd1 then RolePrSwapping
+      else if cmd == 3'd2 then RoleDrSwapping
+      else RoleSource
+    RolePrSwapping ->
+      if cmd == 3'd3 then RoleSource
+      else if cmd == 3'd4 then RoleSink
+      else RolePrSwapping
+    RoleDrSwapping ->
+      if cmd == 3'd3 then RoleSource
+      else if cmd == 3'd4 then RoleSink
+      else RoleDrSwapping
+
+-- EPR_Mode entry/keep-alive FSM (cmd: 1=Enter, 2=Ack, 3=KeepAlive, 4=Exit/Timeout)
+eprFsmNext :: EprState -> Bit 3 -> EprState
+eprFsmNext st cmd =
+  case st of
+    EprOff ->
+      if cmd == 3'd1 then EprEntering else EprOff
+    EprEntering ->
+      if cmd == 3'd2 then EprActive
+      else if cmd == 3'd4 then EprOff
+      else EprEntering
+    EprActive ->
+      if cmd == 3'd3 then EprKeepAlive
+      else if cmd == 3'd4 then EprOff
+      else EprActive
+    EprKeepAlive ->
+      if cmd == 3'd2 then EprActive
+      else if cmd == 3'd4 then EprOff
+      else EprKeepAlive
+
+-- DisplayPort Alt-Mode VDM discovery/enter/configure FSM (cmd: 1..5 advance, 6 reset)
+altModeFsmNext :: AltModeState -> Bit 3 -> AltModeState
+altModeFsmNext st cmd =
+  if cmd == 3'd6 then AltIdle
+  else case st of
+    AltIdle     -> if cmd == 3'd1 then AltDiscId   else AltIdle
+    AltDiscId   -> if cmd == 3'd2 then AltDiscSvid else AltDiscId
+    AltDiscSvid -> if cmd == 3'd3 then AltDiscMode else AltDiscSvid
+    AltDiscMode -> if cmd == 3'd4 then AltEntered  else AltDiscMode
+    AltEntered  -> if cmd == 3'd5 then AltDpCfg    else AltEntered
+    AltDpCfg    -> AltDpCfg

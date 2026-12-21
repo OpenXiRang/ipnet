@@ -1,0 +1,72 @@
+package Usb4Tunnel(
+  Usb4LinkState(..),
+  Usb4Proto(..),
+  usb4Hec8,
+  usb4RoutePop,
+  usb4NextHop,
+  usb4LinkNext,
+  usb4TunnelEncap,
+  usb4TunnelDecap
+) where
+
+-- USB4 v1/v2 Gen3x2 / Gen4 Transport Layer link power FSM & Protocol Tunneling helpers
+data Usb4LinkState = Cl0 | Cl0s | Cl1 | Cl2
+ deriving (Bits, Eq)
+
+-- Tunnel Adapters: PCIe TLP, DisplayPort Main/AUX, USB3 SuperSpeed, Host-to-Host Inter-Domain
+data Usb4Proto = TunPcie | TunDp | TunUsb3 | TunH2h
+ deriving (Bits, Eq)
+
+-- USB4 Transport Layer HEC (Header Error Control) CRC-8 polynomial x^8 + x^2 + x + 1 (0x07)
+crc8Byte :: Bit 8 -> Bit 8 -> Bit 8
+crc8Byte crc b =
+  let step :: Bit 8 -> Bit 8
+      step c = if c[7:7] == 1'b1 then (c << 1) ^ 8'h07 else c << 1
+      c0 :: Bit 8 = crc ^ b
+      c1 :: Bit 8 = step c0
+      c2 :: Bit 8 = step c1
+      c3 :: Bit 8 = step c2
+      c4 :: Bit 8 = step c3
+      c5 :: Bit 8 = step c4
+      c6 :: Bit 8 = step c5
+      c7 :: Bit 8 = step c6
+  in step c7
+
+usb4Hec8 :: Bit 32 -> Bit 8
+usb4Hec8 hdr =
+  let c0 :: Bit 8 = crc8Byte 8'h00 hdr[31:24]
+      c1 :: Bit 8 = crc8Byte c0    hdr[23:16]
+      c2 :: Bit 8 = crc8Byte c1    hdr[15:8]
+  in crc8Byte c2 hdr[7:0]
+
+-- Route String hop routing (6-bit adapter id per hop, 4 hops = 24 bits)
+usb4NextHop :: Bit 24 -> Bit 6
+usb4NextHop route = route[5:0]
+
+usb4RoutePop :: Bit 24 -> Bit 24
+usb4RoutePop route = route >> 6
+
+-- Link power state machine (cmd: 0=stay, 1=wake->CL0, 2=CL0s, 3=CL1, 4=CL2)
+usb4LinkNext :: Usb4LinkState -> Bit 3 -> Usb4LinkState
+usb4LinkNext st cmd =
+  if cmd == 3'd1 then Cl0
+  else case st of
+    Cl0  -> if cmd == 3'd2 then Cl0s else if cmd == 3'd3 then Cl1 else if cmd == 3'd4 then Cl2 else Cl0
+    Cl0s -> if cmd == 3'd3 then Cl1  else if cmd == 3'd4 then Cl2 else Cl0s
+    Cl1  -> if cmd == 3'd4 then Cl2  else Cl1
+    Cl2  -> Cl2
+
+-- Protocol tunnel encapsulation: {proto[1:0], bonded[0], tmuTag[4:0], payload[23:0]}
+usb4TunnelEncap :: Usb4Proto -> Bool -> Bit 5 -> Bit 24 -> Bit 32
+usb4TunnelEncap proto bonded tmuTag pay =
+  let pt :: Bit 2 = pack proto
+      bd :: Bit 1 = pack bonded
+  in pt ++ bd ++ tmuTag ++ pay
+
+usb4TunnelDecap :: Bit 32 -> (Usb4Proto, Bool, Bit 5, Bit 24)
+usb4TunnelDecap pkt =
+  let pt :: Usb4Proto = unpack pkt[31:30]
+      bd :: Bool      = unpack pkt[29:29]
+      tg :: Bit 5     = pkt[28:24]
+      pl :: Bit 24    = pkt[23:0]
+  in (pt, bd, tg, pl)
