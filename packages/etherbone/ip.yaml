@@ -40,6 +40,10 @@ features:
     type: bool
     default: true
     desc: Enable White Rabbit TAI seconds and sub-nanosecond phase counter
+  master:
+    type: bool
+    default: false
+    desc: Enable Etherbone Master packet builder (magic 0x4E6F) and response parser
 test:
   unused:
   - cmd_wr
@@ -49,6 +53,9 @@ test:
     wrPtp: false
   - words: 64
     wrPtp: true
+  - words: 32
+    wrPtp: true
+    master: true
 emit:
 - kind: bsv
   package: Etherbone

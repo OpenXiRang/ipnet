@@ -21,11 +21,11 @@ module mkUsb2CdcTb(Empty);
   Reset phy60Rst <- mkAsyncResetFromCR(2, phy60Clk);
 
   Usb2CdcIfc#(8, 32, 4, 16) fsDut <- mkUsb2Cdc(
-    Usb2Cfg { mode: "device", phy: "fs", sof: False, stream: False, hostBridge: False },
+    Usb2Cfg { mode: "device", phy: "fs", sof: False, stream: False, hostBridge: False, usb3: False, xhci: False },
     phy48Clk, phy48Rst
   );
   Usb2CdcIfc#(8, 32, 4, 16) ulpiDut <- mkUsb2Cdc(
-    Usb2Cfg { mode: "device", phy: "ulpi", sof: False, stream: False, hostBridge: False },
+    Usb2Cfg { mode: "device", phy: "ulpi", sof: False, stream: False, hostBridge: False, usb3: False, xhci: False },
     phy60Clk, phy60Rst
   );
 

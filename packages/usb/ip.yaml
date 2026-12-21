@@ -63,6 +63,30 @@ features:
   hostBridge:
     type: bool
     default: false
+  usb3:
+    type: bool
+    default: false
+    desc: Enable SuperSpeed USB 3.x PIPE LTSSM, Gen1/Gen2 scrambler, and CRC-16 engine
+  xhci:
+    type: bool
+    default: false
+    desc: Enable xHCI 1.2 TRB ring DMA controller engine
+test:
+  extra:
+  - mode: host
+    phy: fs
+    sof: true
+    stream: true
+    hostBridge: false
+    usb3: true
+    xhci: true
+  - mode: device
+    phy: ulpi
+    sof: true
+    stream: false
+    hostBridge: false
+    usb3: true
+    xhci: false
 emit:
 - kind: bsv
   package: Usb2
@@ -80,6 +104,17 @@ emit:
     - 32
     when:
       hostBridge: true
+  - name: pipe
+    type: Usb3PipePins
+    when:
+      usb3: true
+  - name: dma
+    type: RegManager
+    targs:
+    - 32
+    - 32
+    when:
+      xhci: true
 - kind: verilog-flat
   bus: apb4
 deps:

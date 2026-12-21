@@ -19,6 +19,7 @@ regs:
       - { name: pullup,    bits: "2:2", sw: rw, hw: r, reset: 0 }
       - { name: host_mode, bits: "3:3", sw: rw, hw: r, reset: 0 }
       - { name: tx_start,  bits: "4:4", sw: w,  hw: r, swmod: true }
+      - { name: auto_ep0,  bits: "5:5", sw: rw, hw: r, reset: 0 }
 
   - name: dev_addr
     offset: 0x08
@@ -109,6 +110,142 @@ regs:
       - { name: reg_wdata, bits: "13:6",  sw: rw, hw: r, reset: 0 }
       - { name: reg_wr,    bits: "14:14", sw: rw, hw: r, reset: 0 }
       - { name: reg_go,    bits: "15:15", sw: w,  hw: r, swmod: true }
+
+  - name: ss_ctrl
+    offset: 0x30
+    desc: USB 3.x SuperSpeed PIPE control
+    feature: usb3
+    fields:
+      - { name: en,       bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: scr_en,   bits: "1:1", sw: rw, hw: r, reset: 1 }
+      - { name: gen2,     bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: lpbk,     bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: tx_send,  bits: "4:4", sw: w,  hw: r, swmod: true }
+      - { name: link_rst, bits: "5:5", sw: w,  hw: r, swmod: true }
+
+  - name: ss_sts
+    offset: 0x34
+    desc: USB 3.x SuperSpeed PIPE status
+    feature: usb3
+    fields:
+      - { name: ltssm,    bits: "3:0", sw: r, hw: w, volatile: true }
+      - { name: link_up,  bits: "4:4", sw: r, hw: w, volatile: true }
+      - { name: tx_busy,  bits: "5:5", sw: r, hw: w, volatile: true }
+      - { name: rx_valid, bits: "6:6", sw: r, hw: w, volatile: true }
+      - { name: crc_ok,   bits: "7:7", sw: r, hw: w, volatile: true }
+
+  - name: ss_tx_hdr
+    offset: 0x38
+    desc: USB 3.x TX packet header word
+    feature: usb3
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: ss_tx_data
+    offset: 0x3C
+    desc: USB 3.x TX packet payload word
+    feature: usb3
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: ss_rx_hdr
+    offset: 0x40
+    desc: USB 3.x RX packet header word
+    feature: usb3
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: ss_rx_data
+    offset: 0x44
+    desc: USB 3.x RX packet payload word
+    feature: usb3
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: cap_hciver
+    offset: 0x60
+    desc: xHCI 1.2 HCIVERSION capability
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: hcsparams1
+    offset: 0x64
+    desc: xHCI HCSPARAMS1 (MaxSlots/MaxIntrs/MaxPorts)
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: usbcmd
+    offset: 0x68
+    desc: xHCI operational command register
+    feature: xhci
+    fields:
+      - { name: rs,    bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: hcrst, bits: "1:1", sw: rw, hw: r, swmod: true, reset: 0 }
+      - { name: inte,  bits: "2:2", sw: rw, hw: r, reset: 0 }
+
+  - name: usbsts
+    offset: 0x6C
+    desc: xHCI operational status (HCH/HSE/EINT/PCD)
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: usbsts_clr
+    offset: 0x70
+    desc: xHCI status write-1-to-clear mask
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+
+  - name: crcr
+    offset: 0x74
+    desc: xHCI Command Ring Control Register (bit 0 = RCS)
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: dcbaap
+    offset: 0x78
+    desc: xHCI Device Context Base Address Array Pointer
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: erstba
+    offset: 0x7C
+    desc: xHCI Event Ring Segment Table Base Address
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: erdp
+    offset: 0x80
+    desc: xHCI Event Ring Dequeue/Write Pointer
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+
+  - name: iman
+    offset: 0x84
+    desc: xHCI Interrupter 0 Management (IP/IE)
+    feature: xhci
+    fields:
+      - { name: ip, bits: "0:0", sw: rw, hw: rw, volatile: true, swmod: true }
+      - { name: ie, bits: "1:1", sw: rw, hw: r, reset: 0 }
+
+  - name: portsc0
+    offset: 0x88
+    desc: xHCI Port 0 Status and Control
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: rw, hw: r, swmod: true, reset: 0 }]
+
+  - name: doorbell
+    offset: 0x8C
+    desc: xHCI Doorbell register (0 = host command ring, 1..16 = slot transfer)
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+
+  - name: evt_trb
+    offset: 0x90
+    desc: xHCI last Completion/Transfer Event TRB DW2 status word
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+
+  - name: xhci_cnt
+    offset: 0x94
+    desc: xHCI processed TRB counter
+    feature: xhci
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
 
   - name: irq_set
     offset: 0xF0

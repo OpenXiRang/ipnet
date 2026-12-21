@@ -15,6 +15,8 @@ phy = k.get("phy", "fs")
 sof = "True" if k.get("sof", True) else "False"
 stream = "True" if k.get("stream", False) else "False"
 hb = "True" if k.get("hostBridge", False) else "False"
+usb3 = "True" if k.get("usb3", False) else "False"
+xhci = "True" if k.get("xhci", False) else "False"
 ep = int(k.get("endpoints", 4))
 fd = int(k.get("fifoDepth", 16))
 
@@ -25,6 +27,8 @@ fd = int(k.get("fifoDepth", 16))
     f"Bool cfgSof = {sof};\n"
     f"Bool cfgStream = {stream};\n"
     f"Bool cfgHostBridge = {hb};\n"
+    f"Bool cfgUsb3 = {usb3};\n"
+    f"Bool cfgXhci = {xhci};\n"
     f"typedef {ep} ENDPOINTS;\n"
     f"typedef {fd} FIFO_DEPTH;\n\n"
     "endpackage\n",

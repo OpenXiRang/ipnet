@@ -1,0 +1,13 @@
+[options]
+mode bmc
+depth 24
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal usb_xhci_fv.sv
+prep -top usb_xhci_fv
+
+[files]
+usb_xhci_fv.sv

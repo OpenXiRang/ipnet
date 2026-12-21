@@ -10,6 +10,7 @@ label = cfg.get("label", "")
 k = cfg.get("knobs") or {}
 words = int(k.get("words", 32))
 wr = bool(k.get("wrPtp", True))
+master = bool(k.get("master", False))
 
 (out / f"Etherbone{label}Tb.bsv").write_text(f'''package Etherbone{label}Tb;
 
@@ -19,7 +20,7 @@ import Etherbone::*;
 
 (* synthesize *)
 module mkEtherbone{label}Tb(Empty);
-  EtherboneIfc#(8, 32, {words}) dut <- mkEtherbone(EtherboneCfg {{ wrPtp: {str(wr).title()} }});
+  EtherboneIfc#(8, 32, {words}) dut <- mkEtherbone(EtherboneCfg {{ wrPtp: {str(wr).title()}, master: {str(master).title()} }});
   Reg#(Bit#(8)) step <- mkConfigReg(0);
   Reg#(Bool) bad <- mkReg(False);
   Reg#(Bool) irqObs <- mkConfigReg(False);
@@ -66,8 +67,20 @@ module mkEtherbone{label}Tb(Empty);
           $display("FAIL csr rd=%08h sn=%0d", rd.rdata, sn.rdata);
           failNow = True;
         end
+        if ({str(master).title()}) begin
+          let _ <- dut.regs.access(RegReq {{ addr: 8'h10, write: True, wdata: 32'h5, wstrb: 4'hF }});
+        end
       end
-      default: if (step >= 14) begin
+      14: begin
+        if ({str(master).title()}) begin
+          let mh <- dut.regs.access(RegReq {{ addr: 8'h28, write: False, wdata: 0, wstrb: 4'hF }});
+          if (mh.rdata != 32'h4E6F_1101) begin
+            $display("FAIL mst_hdr=%08h", mh.rdata);
+            failNow = True;
+          end
+        end
+      end
+      default: if (step >= 16) begin
         if (bad || failNow) $finish(1);
         else begin $display("PASS EtherboneTb"); $finish(0); end
       end

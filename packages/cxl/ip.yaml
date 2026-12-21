@@ -40,12 +40,19 @@ features:
     type: bool
     default: true
     desc: Enable CXL event status, injection, and mailbox event log commands
+  host:
+    type: bool
+    default: false
+    desc: Enable CXL.mem Host Root Port M2S request generator and S2M DRS/NDR response tracker
 test:
   extra:
   - lsaWords: 32
     events: true
   - lsaWords: 16
     events: false
+  - lsaWords: 32
+    events: true
+    host: true
 emit:
 - kind: bsv
   package: Cxl

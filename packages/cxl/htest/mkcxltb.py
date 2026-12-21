@@ -10,6 +10,7 @@ label = cfg.get("label", "")
 k = cfg.get("knobs") or {}
 lsa_words = int(k.get("lsaWords", 16))
 events = bool(k.get("events", True))
+host = bool(k.get("host", False))
 
 txt = f'''package Cxl{label}Tb;
 
@@ -19,7 +20,7 @@ import Cxl::*;
 
 (* synthesize *)
 module mkCxl{label}Tb(Empty);
-  CxlIfc#(8, 32, {lsa_words}) dut <- mkCxl(CxlCfg {{ events: {str(events).title()} }});
+  CxlIfc#(8, 32, {lsa_words}) dut <- mkCxl(CxlCfg {{ events: {str(events).title()}, host: {str(host).title()} }});
   Reg#(Bit#(12)) cyc <- mkConfigReg(0);
   Reg#(Bool) bad <- mkReg(False);
 
@@ -105,6 +106,18 @@ module mkCxl{label}Tb(Empty);
       end
       26: begin
         if ({str(events).title()} && dut.irq) begin $display("FAIL event clr"); failNow = True; end
+        if ({str(host).title()}) begin
+          let _ <- dut.regs.access(RegReq {{ addr: 8'h68, write: True, wdata: 32'h0000_0010, wstrb: 4'hF }});
+        end
+      end
+      28: begin
+        if ({str(host).title()}) begin
+          let hr <- dut.regs.access(RegReq {{ addr: 8'h6C, write: False, wdata: 0, wstrb: 4'hF }});
+          if (hr.rdata[7:0] != 8'h02 || hr.rdata[8] != 1'b1 || hr.rdata[23:16] != 8'h01) begin
+            $display("FAIL host_rsp=%08h", hr.rdata);
+            failNow = True;
+          end
+        end
         if (bad || failNow) $finish(1);
         $display("PASS cxl");
         $finish(0);

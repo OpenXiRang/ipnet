@@ -1,0 +1,16 @@
+[tasks]
+bmc
+
+[options]
+bmc: mode bmc
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal pcie_fv.sv
+prep -top pcie_fv
+
+[files]
+pcie_fv.sv

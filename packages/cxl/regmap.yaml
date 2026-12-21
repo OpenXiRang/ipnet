@@ -89,6 +89,16 @@ regs:
     desc: Event interrupt enable mask
     feature: events
     fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: host_req
+    offset: 0x68
+    desc: CXL.mem Host M2S request ({is_write[31], addr[15:0]})
+    feature: host
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: host_rsp
+    offset: 0x6C
+    desc: CXL.mem S2M response ({opcode[7:0] 0x01=NDR/0x02=DRS, hit[8], cnt[23:16]})
+    feature: host
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
   - name: arch_id
     offset: 0xF4
     desc: Architecture identifier

@@ -16,6 +16,8 @@ regs:
       - { name: tx_send,  bits: "4:4", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
       - { name: link_rst, bits: "5:5", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
       - { name: msi_trig, bits: "6:6", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: is_4dw,   bits: "7:7", sw: rw, hw: r, reset: 0 }
+      - { name: auto_cpl, bits: "8:8", sw: rw, hw: r, reset: 0 }
 
   - name: bar0
     offset: 0x04
@@ -79,6 +81,58 @@ regs:
     offset: 0x2C
     desc: write 1 to inject software interrupt
     fields: [ { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: tx_hdr3
+    offset: 0x30
+    desc: transmit 4DW TLP DW3 header (64-bit address low)
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: rx_hdr3
+    offset: 0x34
+    desc: received 4DW TLP DW3 header
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cfg_addr
+    offset: 0x38
+    desc: PCIe Type 0/1 Configuration Space word offset
+    fields: [ { name: val, bits: "7:0", sw: rw, hw: r, reset: 0 } ]
+
+  - name: cfg_rdata
+    offset: 0x3C
+    desc: PCIe Configuration Space readback with PM/MSI/PCIe Cap list
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: fc_sts
+    offset: 0x40
+    desc: Flow Control credits ([7:0] P, [15:8] NP, [23:16] CPL, [24] init_done)
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: dma_sar
+    offset: 0x44
+    desc: PCIe DMA source memory address
+    feature: dma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: dma_dar
+    offset: 0x48
+    desc: PCIe DMA destination address
+    feature: dma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: dma_len
+    offset: 0x4C
+    desc: PCIe DMA transfer word count
+    feature: dma
+    fields: [ { name: val, bits: "7:0", sw: rw, hw: r, reset: 0 } ]
+
+  - name: dma_ctrl
+    offset: 0x50
+    desc: PCIe DMA control ([0] start, [8] busy, [9] done)
+    feature: dma
+    fields:
+      - { name: start, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: busy,  bits: "8:8", sw: r, hw: w, volatile: true }
+      - { name: done,  bits: "9:9", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
 
   - name: arch_id
     offset: 0xF4

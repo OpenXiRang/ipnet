@@ -43,6 +43,11 @@ regs:
     offset: 0x24
     desc: Status ([0] done, [1] probe_ok, [2] magic_err)
     fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: mst_hdr
+    offset: 0x28
+    desc: Master-built outgoing Etherbone header (magic 0x4E6F)
+    feature: master
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
   - name: arch_id
     offset: 0xF4
     desc: Architecture identifier

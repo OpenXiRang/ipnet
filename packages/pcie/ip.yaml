@@ -48,7 +48,23 @@ features:
     values:
     - gen1
     - gen2
+    - gen3
     default: gen1
+  dma:
+    type: bool
+    default: false
+test:
+  extra:
+  - barSizeBits: 12
+    role: rp
+    msi: true
+    gen: gen3
+    dma: true
+  - barSizeBits: 12
+    role: ep
+    msi: true
+    gen: gen2
+    dma: false
 emit:
 - kind: bsv
   package: Pcie
@@ -59,6 +75,13 @@ emit:
   pins:
   - name: pipe
     type: PciePipePins
+  - name: dma
+    type: RegManager
+    targs:
+    - 32
+    - 32
+    when:
+      dma: true
 - kind: verilog-flat
   bus: apb4
 deps:
