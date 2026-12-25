@@ -15,10 +15,10 @@ for dep in xrabi xrchan xrmath xrtrust amba xrphy; do
 done
 ln -s "$ROOT" "$OUT/ws/usb"
 
-if [ -x /home/heke/xr/xirang/.venv/bin/python ]; then
-  /home/heke/xr/xirang/.venv/bin/python -m xirang.cli -p "$OUT/ws" gen usb -o "$OUT/gen" >/dev/null
-elif command -v xirang >/dev/null 2>&1; then
+if command -v xirang >/dev/null 2>&1; then
   xirang -p "$OUT/ws" gen usb -o "$OUT/gen" >/dev/null
+elif [ -x "$HOME/xr/xirang/.venv/bin/python" ]; then
+  "$HOME/xr/xirang/.venv/bin/python" -m xirang.cli -p "$OUT/ws" gen usb -o "$OUT/gen" >/dev/null
 else
   "${XR_PY:-python3}" -m xirang.cli -p "$OUT/ws" gen usb -o "$OUT/gen" >/dev/null
 fi
