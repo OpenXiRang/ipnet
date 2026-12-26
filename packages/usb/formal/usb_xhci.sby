@@ -1,9 +1,8 @@
 [options]
-mode bmc
-depth 24
+mode prove
 
 [engines]
-smtbmc z3
+abc pdr
 
 [script]
 read -formal usb_xhci_fv.sv

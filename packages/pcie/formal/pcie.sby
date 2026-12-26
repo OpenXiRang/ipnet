@@ -1,12 +1,8 @@
-[tasks]
-bmc
-
 [options]
-bmc: mode bmc
-depth 20
+mode prove
 
 [engines]
-smtbmc z3
+abc pdr
 
 [script]
 read -formal pcie_fv.sv
