@@ -1,0 +1,10 @@
+`verilator_config
+// Right-shifted fractional accumulator low bits intentionally dropped in fixed-point DSP
+lint_off -rule UNUSEDSIGNAL -file "*/Ctle.sv" -match "*_boost_T_1*"
+lint_off -rule UNUSEDSIGNAL -file "*/Dfe.sv" -match "*_tailSum_tapScaled_T*"
+lint_off -rule UNUSEDSIGNAL -file "*/Dfe.sv" -match "*_ySelected_h1x3_T*"
+lint_off -rule UNUSEDSIGNAL -file "*/Ffe.sv" -match "*sum*"
+lint_off -rule UNUSEDSIGNAL -file "*/PiLoop.sv" -match "*totalStep*"
+// Optional Alexander Bang-Bang inputs when elaborated in Mueller-Muller baud-rate preset
+lint_off -rule UNUSEDSIGNAL -file "*/SerdesLaneDsp.sv" -match "*io_edgeBit*"
+lint_off -rule UNUSEDSIGNAL -file "*/SerdesLaneDsp.sv" -match "*io_useAlex*"

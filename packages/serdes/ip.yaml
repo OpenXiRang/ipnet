@@ -3,7 +3,9 @@ version: 0.3.0
 spec: '2.0'
 kind: ip
 layer: L4
-lang: bh
+lang:
+- bh
+- sv
 identity:
   slug: serdes-openxirang-bsv
   display_name: Parameterized SerDes PCS/PMA

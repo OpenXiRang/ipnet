@@ -5,3 +5,51 @@ jobs:
     uses: OpenXiRang/.github/.github/workflows/pkg-ci.yml@main
     permissions:
       contents: write
+
+  chisel-dsp:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: sbt/setup-sbt@v1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.sbt
+            ~/.ivy2/cache
+            ~/.cache/coursier
+          key: ${{ runner.os }}-serdes-sbt-${{ hashFiles('packages/serdes/chisel/build.sbt', 'packages/serdes/chisel/project/build.properties') }}
+      - uses: actions/cache@v4
+        with:
+          path: /opt/oss-cad-suite
+          key: oss-cad-suite-2026-12-15
+      - name: Install Verilator and OSS CAD Suite
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends verilator curl tar xz-utils
+          if [ ! -x /opt/oss-cad-suite/bin/sby ]; then
+            curl -fsSL -o /tmp/oss-cad-suite.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-15/oss-cad-suite-linux-x64-20261215.tgz"
+            sudo tar -xzf /tmp/oss-cad-suite.tgz -C /opt
+            sudo chmod -R a+rX /opt/oss-cad-suite
+            rm -f /tmp/oss-cad-suite.tgz
+          fi
+          echo "/opt/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Run Chisel 7 ScalaTest suite
+        working-directory: packages/serdes/chisel
+        run: sbt --batch test
+      - name: Verify deterministic split-verilog output
+        working-directory: packages/serdes/chisel
+        run: |
+          sbt --batch "runMain serdes.top.EmitAll ../rtl"
+          cd "$GITHUB_WORKSPACE"
+          git diff --exit-code packages/serdes/rtl
+      - name: Verilator lint (NRZ top, zero warnings)
+        run: |
+          verilator --lint-only -Wall --top-module SerdesLaneDsp packages/serdes/rtl/verilator.vlt packages/serdes/rtl/*.sv
+      - name: Formal proof (mode prove, bitwuzla)
+        working-directory: packages/serdes/formal
+        run: sby -d /tmp/serdes_chisel_sby -f serdes_chisel_dsp.sby

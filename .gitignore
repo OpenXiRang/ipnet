@@ -18,3 +18,8 @@ test/
 __pycache__/
 dist/
 formal/*/
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/

@@ -11,6 +11,8 @@ import SerdesPma
 import SerdesPcs
 import SerdesRegs
 import Code8b10b
+import LinkTrain
+import SourceSyncDdr
 
 struct SerdesCfg =
   prbs           :: Bool
@@ -49,13 +51,16 @@ mkCRegPair v = do
 mkSerdes :: (IsModule m c,
              Mul (TDiv dw 8) 8 dw,
              Add _a 8 aw, Add _b 1 dw, Add _c 8 dw, Add _d 17 dw,
-             Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw, Add _i 1 w) =>
+             Add _e 8 w, Add _f w 16, Add _g 16 dw, Add _h 32 dw, Add _i 1 w, Add _j 1 lanes) =>
             SerdesCfg -> m (SerdesIfc aw dw lanes w coding speed_tier)
 mkSerdes cfg = module
   r :: SerdesRegsIfc aw dw <- mkSerdesRegs
 
   pmaLane  :: BehavPmaIfc w <- mkBehavPmaLane 1
   pcsLane  :: SerdesPcsLaneIfc w <- mkSerdesPcsLane Code8b10b
+  osCdr    :: OversampleCdrIfc  <- mkOversampleCdr
+  trainer  :: LinkTrainCtrlIfc lanes <- mkLinkTrainFsm 64
+  ssdPhy   :: SourceSyncDdrPhyIfc lanes 16 <- mkSourceSyncDdrPhy 4
   rxPin    :: Wire (Bit w)  <- mkBypassWire
   txSym    :: Reg (Bit 10)  <- mkReg 0x0FA
   txRd     :: Reg (Bit 1)   <- mkReg 0
@@ -139,6 +144,18 @@ mkSerdes cfg = module
       let decInc :: Bit 16 = if decRes.snd.snd.fst && not clr0 then 1 else 0
       errCnt := nErrCnt0 + prbsRes.snd.snd.snd + decInc
       clr0   := False
+      trainer.start en
+      trainer.remoteSts (LinkTrainSts { ack = LtUpdated; tapSel = 0; trained = locked; rxReady = en })
+      trainer.fomMetric (if locked then 8'hC0 else 8'h20)
+      trainer.rxPolErr False
+      trainer.laneRevDet False
+      trainer.powerDownReq (if en then P0 else P2)
+      ssdPhy.link.tx_flit (zeroExtend rxDat)
+      ssdPhy.link.tx_valid (en && cfg.elastic_buf)
+      ssdPhy.link.credit_ret en
+      ssdPhy.link.lane_mask (invert 0)
+      ssdPhy.ddrRxEdge 0 0 False
+      if cfg.oversample_cdr then osCdr.sample4x rxIn[3:0] else noAction
 
     "show": when True ==> do
       r.rxdata_val_in rxDat

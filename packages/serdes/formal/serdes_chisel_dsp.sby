@@ -1,0 +1,18 @@
+[options]
+mode prove
+depth 8
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+!sed -i '/^endmodule$/d' RsFec.sv && cat rs_lemma.sv >> RsFec.sv
+read -formal -sv Dfe.sv PiLoop.sv RsFec.sv serdes_chisel_dsp_props.sv
+prep -top serdes_chisel_dsp_props
+
+[files]
+../rtl/Dfe.sv
+../rtl/PiLoop.sv
+../rtl/RsFec.sv
+serdes_chisel_dsp_props.sv
+rs_lemma.sv
