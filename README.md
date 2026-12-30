@@ -8,7 +8,7 @@
 <a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
 <a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-<sub>Frame · Route · Link — Ethernet, switches, routers, USB, PCIe, CXL, and SerDes. (9 packages).</sub>
+<sub>Frame · Route · Link — Ethernet, switches, routers, USB, PCIe, CXL, SerDes, and BLE 5.4. (10 packages).</sub>
 
 </div>
 
@@ -19,6 +19,7 @@
 <div align="center">
 <table>
 <tr><th align="center" valign="middle"><small><small>Package</small></small></th><th align="center" valign="middle"><small><small>Maturity</small></small></th><th align="center" valign="middle"><small><small>Summary</small></small></th></tr>
+<tr><td align="center" valign="middle"><small><small><code>ble</code></small></small></td><td align="center" valign="middle"><small><small><code>formal</code></small></small></td><td align="center" valign="middle"><small><small>BLE 5.4 1M/2M GFSK baseband PHY with access-address check, 7-bit whitening LFSR, 24-bit CRC, and IQ modulator.</small></small></td></tr>
 <tr><td align="center" valign="middle"><small><small><code>cxl</code></small></small></td><td align="center" valign="middle"><small><small><code>formal</code></small></small></td><td align="center" valign="middle"><small><small>CXL Type-3 HDM decoder, CCI mailbox command engine, LSA storage, event logger, and optional Host MemRd/MemWr requester.</small></small></td></tr>
 <tr><td align="center" valign="middle"><small><small><code>erouter</code></small></small></td><td align="center" valign="middle"><small><small><code>formal</code></small></small></td><td align="center" valign="middle"><small><small>Store-and-forward IPv4 router over RMII ports with RFC 1812 header checks, TTL, incremental checksum and a longest-prefix route table.</small></small></td></tr>
 <tr><td align="center" valign="middle"><small><small><code>eswitch</code></small></small></td><td align="center" valign="middle"><small><small><code>formal</code></small></small></td><td align="center" valign="middle"><small><small>Cut through forwarding with a learned address table.</small></small></td></tr>
