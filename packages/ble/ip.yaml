@@ -52,6 +52,9 @@ emit:
   config_type: BleCfg
   interface: BleIfc
   ctrl: regs
+  pins:
+  - name: pins
+    type: BlePins
 - kind: verilog-flat
   bus: apb4
 deps:

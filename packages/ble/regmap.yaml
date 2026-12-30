@@ -5,19 +5,19 @@ size: 0x100
 regs:
   - name: ctrl
     offset: 0x00
-    desc: Control ([0] en, [1] tx_start, [2] rx_en, [3] irq_en, [4] whiten_en, [13:8] ch_idx)
-    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x10 }]
+    desc: Control ([0] en, [1] tx_start, [2] rx_en, [3] irq_en, [4] whiten_en, [5] loopback_en, [13:8] ch_idx, [17:16] pdu_len_m1)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x00030010 }]
   - name: access_addr
     offset: 0x04
     desc: 32-bit BLE Access Address (default advertising 0x8E89BED6)
     fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x8E89BED6 }]
   - name: tx_data
     offset: 0x08
-    desc: TX payload byte [7:0] / shift buffer
+    desc: TX PDU payload bytes [31:0]
     fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
   - name: rx_data
     offset: 0x0C
-    desc: Last received PDU byte [7:0] and bit count [15:8]
+    desc: Received PDU payload bytes [31:0]
     fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
   - name: crc_init
     offset: 0x10
@@ -25,7 +25,7 @@ regs:
     fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x555555 }]
   - name: sts
     offset: 0x14
-    desc: Status ([0] tx_done, [1] rx_done, [2] crc_ok, [3] aa_hit, [15:8] whiten_lfsr)
+    desc: Status ([0] tx_done, [1] rx_done, [2] crc_ok, [3] aa_hit, [4] tx_busy, [5] rx_synced, [14:8] whiten_lfsr, [23:16] rx_bit_cnt)
     fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
   - name: iq_out
     offset: 0x18
