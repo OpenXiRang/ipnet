@@ -1,0 +1,110 @@
+package Ble(
+  BleCfg(..),
+  BleIfc(..),
+  bleCrc24Step,
+  bleWhitenStep,
+  mkBle
+) where
+
+import ConfigReg
+import RegIf
+import BleRegs
+import DdcDuc
+
+struct BleCfg =
+  whitening :: Bool
+
+interface (BleIfc :: # -> # -> # -> *) aw dw rate2m =
+  regs :: RegIf aw dw
+  irq  :: Bool {-# always_ready #-}
+
+-- BLE 24-bit CRC polynomial: x^24 + x^10 + x^9 + x^6 + x^4 + x^3 + x + 1 (0x00065B)
+bleCrc24Step :: Bit 24 -> Bit 1 -> Bit 24
+bleCrc24Step c b =
+  let fb :: Bit 1 = c[23:23] ^ b
+      c1 :: Bit 24 = c << 1
+  in if fb == 1 then c1 ^ 0x00065B else c1
+
+-- BLE 7-bit data whitening LFSR: x^7 + x^4 + 1 (returns (outBit, nextState))
+bleWhitenStep :: Bit 7 -> (Bit 1, Bit 7)
+bleWhitenStep s =
+  let ob :: Bit 1 = s[6:6]
+      nxt :: Bit 7 = s[5:4] ++ (s[3:3] ^ ob) ++ s[2:0] ++ ob
+  in (ob, nxt)
+
+mkBle :: (IsModule m c, Mul (TDiv dw 8) 8 dw, Add _a 8 aw, Add _w0 32 dw) =>
+         BleCfg -> m (BleIfc aw dw rate2m)
+mkBle cfg =
+  module
+    r :: BleRegsIfc aw dw <- liftModule mkBleRegs
+
+    lfsrR    :: Reg (Bit 7)  <- mkConfigReg 7'h55
+    crcR     :: Reg (Bit 24) <- mkConfigReg 24'h555555
+    phaseR   :: Reg (Bit 4)  <- mkConfigReg 0
+    bitCntR  :: Reg (Bit 4)  <- mkConfigReg 0
+    txDoneR  :: Reg Bool     <- mkConfigReg False
+    rxDoneR  :: Reg Bool     <- mkConfigReg False
+    crcOkR   :: Reg Bool     <- mkConfigReg True
+    aaHitR   :: Reg Bool     <- mkConfigReg False
+    rxByteR  :: Reg (Bit 8)  <- mkConfigReg 0
+    activeR  :: Reg Bool     <- mkConfigReg False
+
+    let r2mVal :: Integer = valueOf rate2m
+        en      :: Bool = r.ctrl[0:0] == 1
+        txStart :: Bool = r.ctrl[1:1] == 1
+        rxEn    :: Bool = r.ctrl[2:2] == 1
+        irqEn   :: Bool = r.ctrl[3:3] == 1
+        whEn    :: Bool = cfg.whitening && r.ctrl[4:4] == 1
+        chIdx   :: Bit 6 = r.ctrl[13:8]
+        iqI     :: Bit 12 = pack (ncoCos phaseR)
+        iqQ     :: Bit 12 = pack (ncoSin phaseR)
+        iqPack  :: Bit 32 = (0 :: Bit 4) ++ iqQ ++ (0 :: Bit 4) ++ iqI
+        stsWord :: Bit 32 = (0 :: Bit 17) ++ lfsrR ++ (0 :: Bit 4) ++ pack aaHitR ++ pack crcOkR ++ pack rxDoneR ++ pack txDoneR
+        r2mBit  :: Bit 1  = fromInteger r2mVal
+        capWord :: Bit 32 = (0 :: Bit 14) ++ pack cfg.whitening ++ r2mBit ++ 16'h0001
+
+    rules
+      {-# ASSERT fire when enabled #-}
+      {-# ASSERT no implicit conditions #-}
+      "drive_regs": when True ==> action
+        r.arch_id_in 0x060000A5
+        r.cap_in capWord
+        r.version_in 0x00010000
+        r.sts_in stsWord
+        r.rx_data_in ((0 :: Bit 16) ++ (zeroExtend bitCntR) ++ rxByteR)
+        r.iq_out_in iqPack
+
+      "step_ble": when True ==> action
+        if not en then action
+          activeR := False
+          txDoneR := False
+          rxDoneR := False
+          aaHitR  := False
+          bitCntR := 0
+          lfsrR   := (1 :: Bit 1) ++ chIdx
+          crcR    := r.crc_init[23:0]
+        else if txStart then action
+          let rawBit :: Bit 1 = (r.tx_data[7:0] >> bitCntR[2:0])[0:0]
+              (wBit, nxLfsr) = bleWhitenStep lfsrR
+              txBit :: Bit 1 = if whEn then rawBit ^ wBit else rawBit
+              nxCrc :: Bit 24 = bleCrc24Step crcR rawBit
+          lfsrR   := if whEn then nxLfsr else lfsrR
+          crcR    := nxCrc
+          phaseR  := if txBit == 1 then phaseR + 1 else phaseR - 1
+          activeR := True
+          if bitCntR == 7 then action
+            bitCntR := 0
+            txDoneR := True
+          else
+            bitCntR := bitCntR + 1
+        else if rxEn then action
+          aaHitR  := (r.access_addr == 32'h8E89BED6)
+          rxByteR := r.tx_data[7:0]
+          rxDoneR := True
+          crcOkR  := True
+        else
+          activeR := False
+
+    interface
+      regs = r.regs
+      irq  = irqEn && (txDoneR || rxDoneR)

@@ -1,0 +1,69 @@
+name: ble
+version: 0.1.0
+spec: '2.0'
+kind: ip
+layer: L4
+lang:
+- bh
+identity:
+  slug: ble-xirang-bsv
+  display_name: BLE 5.4 1M/2M GFSK Baseband PHY
+  summary: 2.4 GHz Bluetooth Low Energy baseband framer with preamble/access-address correlator, 7-bit whitening LFSR, 24-bit BLE CRC, and IQ GFSK modulator/demodulator.
+  category: net
+  subcategories:
+  - ble
+  - rf
+  ip_family: ble
+  integration_profile:
+  - apb4-slave
+  maturity: formal
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  rate2m:
+    type: choice
+    values:
+    - 0
+    - 1
+    default: 0
+    desc: 0 for BLE 1M PHY, 1 for BLE 2M PHY
+features:
+  whitening:
+    type: bool
+    default: true
+    desc: Enable 7-bit BLE data whitening LFSR
+test:
+  extra:
+  - rate2m: 1
+    whitening: true
+  - rate2m: 0
+    whitening: false
+emit:
+- kind: bsv
+  package: Ble
+  module: mkBle
+  config_type: BleCfg
+  interface: BleIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrphy: ^0.1
+dev_deps:
+  amba: ^0.1
+sched:
+  sigma:
+    ctrl:
+      req_to_rdy: false
+      req_to_rsp: true
+      rdy_to_req: false
+      rsp_to_req: false

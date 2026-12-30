@@ -1,0 +1,45 @@
+ip: ble
+contract: { aw: 8, dw: 32 }
+base: 0x10038000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Control ([0] en, [1] tx_start, [2] rx_en, [3] irq_en, [4] whiten_en, [13:8] ch_idx)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x10 }]
+  - name: access_addr
+    offset: 0x04
+    desc: 32-bit BLE Access Address (default advertising 0x8E89BED6)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x8E89BED6 }]
+  - name: tx_data
+    offset: 0x08
+    desc: TX payload byte [7:0] / shift buffer
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: rx_data
+    offset: 0x0C
+    desc: Last received PDU byte [7:0] and bit count [15:8]
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: crc_init
+    offset: 0x10
+    desc: 24-bit BLE CRC initialization seed (default 0x555555)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0x555555 }]
+  - name: sts
+    offset: 0x14
+    desc: Status ([0] tx_done, [1] rx_done, [2] crc_ok, [3] aa_hit, [15:8] whiten_lfsr)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: iq_out
+    offset: 0x18
+    desc: Current GFSK TX IQ sample ([11:0] I, [27:16] Q)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
